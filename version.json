@@ -2,5 +2,5 @@
   "webVersion": "2.67",
   "webBuild": 267,
   "minNativeVersionCode": 76,
-  "notes": "v2.67: Added 4 new Android Home-Screen Widgets (Daily Progress & Quick Add, Exam Countdown, Daily Study Goal, Daily Quote) + upgraded Tasks & Focus widgets, added Stats Insight Widgets (Daily Study Goal, Weekly Report & Best Time to Study, 7-Day Habit Grid & 30-Day Rate, Mood Check-In), Monthly Heat Map long-press popup with swipe navigation, Study-Only YouTube Player gatekeeper, and Live OTA fix."
+  "notes": "v2.67: Added full-width bug-free Tasks Search bar, 4 new Android Home-Screen Widgets + upgraded Tasks & Focus widgets, Stats Insight Widgets, Monthly Heat Map long-press popup with swipe navigation, Study-Only YouTube Player gatekeeper, and Live OTA fix."
 }
