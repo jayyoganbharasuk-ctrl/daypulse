@@ -1,6 +1,6 @@
 {
-  "webVersion": "2.66",
-  "webBuild": 266,
+  "webVersion": "2.67",
+  "webBuild": 267,
   "minNativeVersionCode": 76,
-  "notes": "Fixed Tasks search bar full-width mobile layout & high-contrast text visibility, smooth keyboard typing, and Study YT search improvements."
+  "notes": "Removed the Tasks search bar for a cleaner mobile toolbar with Bundles and Sort."
 }
