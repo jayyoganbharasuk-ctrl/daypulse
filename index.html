@@ -1612,6 +1612,108 @@
           <div id="monthlyHeatMapGrid" class="grid grid-cols-7 gap-1.5"></div>
         </div>
 
+        <!-- Daily Study Goal Widget -->
+        <div id="dailyStudyGoalCard" class="rounded-3xl bg-m3-surface dark:bg-m3-darkSurface border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">Daily Study Goal</h3>
+              <p id="dailyStudyGoalSub" class="text-xs text-slate-500 dark:text-slate-400">0m / 3h today</p>
+            </div>
+            <span id="dailyStudyGoalPctBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-m3-primaryContainer dark:bg-m3-darkPrimaryContainer text-m3-primary dark:text-m3-darkPrimary">0%</span>
+          </div>
+          <div class="h-3 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="dailyStudyGoalBar" class="h-full rounded-full bg-m3-primary dark:bg-m3-darkPrimary transition-all duration-300" style="width:0%"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Target per day:</span>
+            <div id="dailyStudyGoalPresets" class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-study-goal="60" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant text-slate-700 dark:text-slate-200 hover:opacity-90 transition">1h</button>
+              <button type="button" data-study-goal="120" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant text-slate-700 dark:text-slate-200 hover:opacity-90 transition">2h</button>
+              <button type="button" data-study-goal="180" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant text-slate-700 dark:text-slate-200 hover:opacity-90 transition">3h</button>
+              <button type="button" data-study-goal="240" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant text-slate-700 dark:text-slate-200 hover:opacity-90 transition">4h</button>
+              <button type="button" data-study-goal="360" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant text-slate-700 dark:text-slate-200 hover:opacity-90 transition">6h</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Report & Best Time to Study Widget -->
+        <div id="weeklyReportCard" class="rounded-3xl bg-m3-surface dark:bg-m3-darkSurface border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">Weekly Report &amp; Best Time to Study</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Last 7 days performance &amp; peak focus window</p>
+            </div>
+            <span id="weeklyReportBestDayBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">Best: —</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-2xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-900/50 p-3 text-center">
+              <div id="weeklyDoneStat" class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">0</div>
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Completed</div>
+            </div>
+            <div class="rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/50 p-3 text-center">
+              <div id="weeklyMissedStat" class="text-lg font-extrabold text-amber-600 dark:text-amber-400">0</div>
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Missed</div>
+            </div>
+            <div class="rounded-2xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/50 p-3 text-center">
+              <div id="weeklyRateStat" class="text-lg font-extrabold text-m3-primary dark:text-m3-darkPrimary">0%</div>
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Rate</div>
+            </div>
+          </div>
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-700 dark:text-slate-200">Best Time to Study</span>
+              <span id="bestTimeWindowLabel" class="font-bold text-m3-primary dark:text-m3-darkPrimary">Log sessions to detect</span>
+            </div>
+            <div id="bestTimeBars" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- 7-Day Habit Grid & 30-Day Completion Rate Widget -->
+        <div id="habitGridCard" class="rounded-3xl bg-m3-surface dark:bg-m3-darkSurface border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">Weekly Habit Grid &amp; 30-Day Rate</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">7-day check-in ticks, streaks &amp; consistency %</p>
+            </div>
+          </div>
+          <div id="habitGridContainer" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Mood & Energy Check-In Widget -->
+        <div id="moodCheckInCard" class="rounded-3xl bg-m3-surface dark:bg-m3-darkSurface border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold">Mood &amp; Energy Check-In</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Log how you feel today &amp; compare with productivity</p>
+            </div>
+            <span id="moodTodayBadge" class="text-[11px] font-semibold text-slate-400">Not logged</span>
+          </div>
+          <div id="moodPickerRow" class="grid grid-cols-5 gap-1.5">
+            <button type="button" data-mood-pick="low" class="flex flex-col items-center gap-0.5 py-2 rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-m3-surfaceVariant/50 dark:bg-m3-darkSurfaceVariant/40 hover:opacity-90 transition">
+              <span class="text-lg">😫</span>
+              <span class="text-[10px] font-semibold">Low</span>
+            </button>
+            <button type="button" data-mood-pick="okay" class="flex flex-col items-center gap-0.5 py-2 rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-m3-surfaceVariant/50 dark:bg-m3-darkSurfaceVariant/40 hover:opacity-90 transition">
+              <span class="text-lg">😐</span>
+              <span class="text-[10px] font-semibold">Okay</span>
+            </button>
+            <button type="button" data-mood-pick="good" class="flex flex-col items-center gap-0.5 py-2 rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-m3-surfaceVariant/50 dark:bg-m3-darkSurfaceVariant/40 hover:opacity-90 transition">
+              <span class="text-lg">🙂</span>
+              <span class="text-[10px] font-semibold">Good</span>
+            </button>
+            <button type="button" data-mood-pick="energized" class="flex flex-col items-center gap-0.5 py-2 rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-m3-surfaceVariant/50 dark:bg-m3-darkSurfaceVariant/40 hover:opacity-90 transition">
+              <span class="text-lg">🔥</span>
+              <span class="text-[10px] font-semibold">High</span>
+            </button>
+            <button type="button" data-mood-pick="zone" class="flex flex-col items-center gap-0.5 py-2 rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-m3-surfaceVariant/50 dark:bg-m3-darkSurfaceVariant/40 hover:opacity-90 transition">
+              <span class="text-lg">🧠</span>
+              <span class="text-[10px] font-semibold">Zone</span>
+            </button>
+          </div>
+          <div id="moodHistoryStrip" class="grid grid-cols-7 gap-1 pt-1"></div>
+          <div id="moodProductivityNote" class="text-[11px] text-slate-500 dark:text-slate-400"></div>
+        </div>
+
       </section>
 
       <!-- ==================== VIEW: SETTINGS PAGE ==================== -->
@@ -2758,6 +2860,39 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: HEAT MAP DAY TASKS POPUP ==================== -->
+  <div id="heatMapDayModal" class="fixed inset-0 z-[89] hidden bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="heatMapDaySwipeSurface" class="sheet-enter w-full sm:max-w-md max-h-[82vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-m3-surface dark:bg-m3-darkSurface shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden touch-pan-y">
+      <!-- Header with Prev / Date / Next / Close -->
+      <div class="flex items-center justify-between gap-2 px-4 pt-4 pb-3 border-b border-slate-200/70 dark:border-slate-800">
+        <button id="heatMapDayPrevBtn" type="button" aria-label="Previous day" class="w-9 h-9 rounded-full bg-m3-surfaceVariant/80 dark:bg-m3-darkSurfaceVariant/80 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0 transition active:scale-95">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <div class="flex-1 min-w-0 text-center">
+          <h2 id="heatMapDayTitle" class="text-sm sm:text-base font-bold truncate">Day Tasks</h2>
+          <p id="heatMapDaySubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+        </div>
+        <button id="heatMapDayNextBtn" type="button" aria-label="Next day" class="w-9 h-9 rounded-full bg-m3-surfaceVariant/80 dark:bg-m3-darkSurfaceVariant/80 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-700 dark:text-slate-200 shrink-0 transition active:scale-95">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+        <button type="button" data-close-modal="heatMapDayModal" aria-label="Close" class="w-9 h-9 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-300 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Summary Pills -->
+      <div id="heatMapDaySummary" class="flex flex-wrap items-center gap-2 px-4 py-2.5 bg-m3-surfaceVariant/40 dark:bg-m3-darkSurfaceVariant/30 border-b border-slate-200/60 dark:border-slate-800/80"></div>
+
+      <!-- Scrollable Completed & Incomplete Task Lists -->
+      <div id="heatMapDayContent" class="flex-1 overflow-y-auto px-4 py-3.5 space-y-4 transition-transform duration-150"></div>
+
+      <!-- Swipe Hint Footer -->
+      <div class="px-4 py-2.5 border-t border-slate-200/70 dark:border-slate-800 bg-m3-surfaceVariant/30 dark:bg-m3-darkSurfaceVariant/20 text-center">
+        <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">← Swipe left for previous day · Swipe right for next day →</span>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: FOCUS ACTIVE CHECK-IN ==================== -->
   <div id="focusCheckModal" class="fixed inset-0 z-[90] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="sheet-enter w-full max-w-sm rounded-3xl bg-m3-surface dark:bg-m3-darkSurface p-6 shadow-2xl space-y-4 text-center border border-rose-200/60 dark:border-rose-900/50">
@@ -3303,6 +3438,8 @@
           activeRoutineSlot: 'all',
           activeSleepStart: null,
           sleepGoalHours: 8,
+          dailyStudyGoalMins: 180,
+          moodLogs: {},
           sleepBedtimeReminder: '22:30',
           lastBedtimeNudgeDate: null,
           lastRoomSync: null,
@@ -6261,7 +6398,7 @@
           const monthIdx = Number(parts[1]) - 1;
           const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
           const firstWeekday = new Date(year, monthIdx, 1).getDay();
-          if (hmLabel) hmLabel.textContent = formatMonthTitle(ym) + ' · Tasks & routines completed per day';
+          if (hmLabel) hmLabel.textContent = formatMonthTitle(ym) + ' · Long-press any date to view tasks';
 
           const countsByDay = {};
           state.tasks.forEach(t => {
@@ -6293,10 +6430,525 @@
             const ringCls = iso === TODAY_ISO ? ' ring-2 ring-m3-primary dark:ring-m3-darkPrimary' : '';
             const isFrozen = (state.frozenDates || []).includes(iso);
             if (isFrozen && c === 0) colorCls = 'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300';
-            cells += `<div title="${iso}: ${c} completed${isFrozen ? ' · streak freeze used' : ''}" class="h-8 rounded-lg flex flex-col items-center justify-center text-[11px] font-semibold ${colorCls}${ringCls}">${isFrozen && c === 0 ? '❄' : day}</div>`;
+            cells += `<div data-heatmap-date="${iso}" title="${iso}: ${c} completed${isFrozen ? ' · streak freeze used' : ''} (Long-press for tasks)" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;" class="h-8 rounded-lg flex flex-col items-center justify-center text-[11px] font-semibold select-none cursor-pointer touch-manipulation active:scale-95 transition-transform ${colorCls}${ringCls}">${isFrozen && c === 0 ? '❄' : day}</div>`;
           }
           hmGrid.innerHTML = dayHeaders + cells;
+          bindHeatMapLongPressOnce();
         }
+        renderInsightWidgets();
+      }
+
+      // ---- In-App Study & Insight Widgets (Daily Study Goal, Weekly Report, Best Time, 7-Day Habit Grid, Mood Check-In) ----
+      let insightWidgetsBound = false;
+      function renderInsightWidgets() {
+        bindInsightWidgetsOnce();
+
+        // 1) Daily Study Goal
+        const goalMins = Math.max(15, Number(state.dailyStudyGoalMins) || 180);
+        const todayMins = Math.round(typeof focusMinutesOn === 'function' ? focusMinutesOn(TODAY_ISO) : 0);
+        const goalPct = Math.min(100, Math.round((todayMins / goalMins) * 100));
+        const goalSub = document.getElementById('dailyStudyGoalSub');
+        const goalBadge = document.getElementById('dailyStudyGoalPctBadge');
+        const goalBar = document.getElementById('dailyStudyGoalBar');
+        if (goalSub) goalSub.textContent = `${formatMinutes(todayMins)} / ${formatMinutes(goalMins)} studied today`;
+        if (goalBadge) goalBadge.textContent = `${goalPct}%`;
+        if (goalBar) goalBar.style.width = `${goalPct}%`;
+        document.querySelectorAll('[data-study-goal]').forEach(btn => {
+          const val = Number(btn.getAttribute('data-study-goal'));
+          const active = val === goalMins;
+          btn.className = active
+            ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-m3-primary text-white shadow-xs transition'
+            : 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant text-slate-700 dark:text-slate-200 hover:opacity-90 transition';
+        });
+
+        // 2) Weekly Report & Best Time to Study
+        const last7 = [];
+        for (let i = -6; i <= 0; i++) last7.push(getRelativeIso(i));
+        const last7Set = new Set(last7);
+        let wDone = 0;
+        let wMissed = 0;
+        const dayScores = {};
+        last7.forEach(d => { dayScores[d] = 0; });
+
+        (state.tasks || []).forEach(t => {
+          const compD = (t.completedAt || '').slice(0, 10);
+          const dueD = (t.dueDate || '').slice(0, 10);
+          if (t.completed) {
+            const d = compD || dueD;
+            if (last7Set.has(d)) {
+              wDone++;
+              dayScores[d] = (dayScores[d] || 0) + 2;
+            }
+          } else if (dueD && last7Set.has(dueD) && dueD < TODAY_ISO) {
+            wMissed++;
+          }
+        });
+        (state.focusSessions || []).forEach(fs => {
+          if (fs && last7Set.has(fs.date)) {
+            dayScores[fs.date] = (dayScores[fs.date] || 0) + Math.round((Number(fs.minutes) || 0) / 15);
+          }
+        });
+
+        const wRate = (wDone + wMissed) > 0 ? Math.round((wDone / (wDone + wMissed)) * 100) : (wDone > 0 ? 100 : 0);
+        let bestDayIso = '';
+        let bestDayScore = 0;
+        last7.forEach(d => {
+          if ((dayScores[d] || 0) > bestDayScore) {
+            bestDayScore = dayScores[d];
+            bestDayIso = d;
+          }
+        });
+        const bestDayLabel = bestDayIso
+          ? new Date(bestDayIso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+          : '—';
+
+        const elDone = document.getElementById('weeklyDoneStat');
+        const elMissed = document.getElementById('weeklyMissedStat');
+        const elRate = document.getElementById('weeklyRateStat');
+        const elBest = document.getElementById('weeklyReportBestDayBadge');
+        if (elDone) elDone.textContent = String(wDone);
+        if (elMissed) elMissed.textContent = String(wMissed);
+        if (elRate) elRate.textContent = `${wRate}%`;
+        if (elBest) elBest.textContent = `Best: ${bestDayLabel}`;
+
+        // Best Time to Study buckets
+        const buckets = [
+          { key: 'morning', label: 'Morning (5am–12pm)', score: 0, color: 'bg-amber-400' },
+          { key: 'afternoon', label: 'Afternoon (12pm–5pm)', score: 0, color: 'bg-sky-500' },
+          { key: 'evening', label: 'Evening (5pm–9pm)', score: 0, color: 'bg-indigo-500' },
+          { key: 'night', label: 'Night (9pm–5am)', score: 0, color: 'bg-violet-500' }
+        ];
+        const addHourScore = (hr, weight) => {
+          if (isNaN(hr) || hr < 0 || hr > 23) return;
+          if (hr >= 5 && hr < 12) buckets[0].score += weight;
+          else if (hr >= 12 && hr < 17) buckets[1].score += weight;
+          else if (hr >= 17 && hr < 21) buckets[2].score += weight;
+          else buckets[3].score += weight;
+        };
+        (state.focusSessions || []).forEach(fs => {
+          const ts = fs.endedAt || fs.startedAt || fs.ts;
+          if (ts) {
+            const hr = new Date(ts).getHours();
+            addHourScore(hr, Math.max(1, Number(fs.minutes) || 15));
+          }
+        });
+        (state.tasks || []).forEach(t => {
+          if (!t.completed) return;
+          if (t.completedAt && t.completedAt.length > 10) {
+            const dt = new Date(t.completedAt);
+            if (!isNaN(dt.getTime())) addHourScore(dt.getHours(), 10);
+          } else if (t.dueTime && /^\d{1,2}:\d{2}/.test(t.dueTime)) {
+            addHourScore(parseInt(t.dueTime.split(':')[0], 10), 10);
+          }
+        });
+        const maxBucket = Math.max(0, ...buckets.map(b => b.score));
+        const topBucket = maxBucket > 0 ? buckets.reduce((a, b) => (b.score > a.score ? b : a), buckets[0]) : null;
+        const btLabel = document.getElementById('bestTimeWindowLabel');
+        const btBars = document.getElementById('bestTimeBars');
+        if (btLabel) btLabel.textContent = topBucket ? topBucket.label : 'Complete timed tasks or focus sessions';
+        if (btBars) {
+          btBars.innerHTML = buckets.map(b => {
+            const pct = maxBucket > 0 ? Math.round((b.score / maxBucket) * 100) : 0;
+            return `
+              <div class="flex items-center gap-2 text-[11px]">
+                <span class="w-36 shrink-0 text-slate-600 dark:text-slate-300 truncate">${b.label}</span>
+                <div class="flex-1 h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full ${b.color}" style="width:${pct}%"></div>
+                </div>
+                <span class="w-8 text-right font-semibold text-slate-500 dark:text-slate-400">${pct}%</span>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // 3) 7-Day Habit Grid & 30-Day Completion Rate
+        const habitEl = document.getElementById('habitGridContainer');
+        if (habitEl) {
+          const routines = state.routines || [];
+          if (!routines.length) {
+            habitEl.innerHTML = '<div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 px-3.5 py-4 text-xs text-slate-400 text-center">Add daily routines in the Routines tab to see your 7-day grid and 30-day rate.</div>';
+          } else {
+            const last30 = [];
+            for (let i = -29; i <= 0; i++) last30.push(getRelativeIso(i));
+            const dayLetters = last7.map(iso => new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'narrow' }));
+            habitEl.innerHTML = `
+              <div class="flex items-center justify-between text-[10px] font-semibold text-slate-400 px-1">
+                <span>Routine</span>
+                <div class="flex items-center gap-1.5">
+                  <div class="grid grid-cols-7 gap-1 w-[134px] text-center">${dayLetters.map(l => `<span>${l}</span>`).join('')}</div>
+                  <span class="w-10 text-right">30d</span>
+                </div>
+              </div>
+              ${routines.map(r => {
+                const doneSet = new Set(r.completedDates || []);
+                let streak = 0;
+                for (let i = 0; i < 365; i++) {
+                  const d = getRelativeIso(-i);
+                  if (doneSet.has(d)) streak++;
+                  else if (i === 0) continue;
+                  else break;
+                }
+                const hits30 = last30.filter(d => doneSet.has(d)).length;
+                const rate30 = Math.round((hits30 / 30) * 100);
+                const ticks = last7.map(d => doneSet.has(d)
+                  ? '<span class="w-4 h-4 rounded-md bg-emerald-500 text-white text-[10px] font-bold flex items-center justify-center">✓</span>'
+                  : '<span class="w-4 h-4 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-300 dark:text-slate-600 text-[10px] flex items-center justify-center">·</span>'
+                ).join('');
+                return `
+                  <div class="flex items-center justify-between gap-2 rounded-2xl bg-m3-surfaceVariant/40 dark:bg-m3-darkSurfaceVariant/30 px-2.5 py-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-semibold truncate">${escapeHtml(r.title || 'Routine')}</div>
+                      <div class="text-[10px] text-amber-600 dark:text-amber-400 font-semibold">${streak > 0 ? `🔥 ${streak}d streak` : '0d streak'}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <div class="grid grid-cols-7 gap-1 w-[134px] justify-items-center">${ticks}</div>
+                      <span class="w-10 text-right text-[11px] font-bold text-m3-primary dark:text-m3-darkPrimary">${rate30}%</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            `;
+          }
+        }
+
+        // 4) Mood & Energy Check-In
+        if (!state.moodLogs || typeof state.moodLogs !== 'object') state.moodLogs = {};
+        const MOOD_META = {
+          low: { emoji: '😫', label: 'Low' },
+          okay: { emoji: '😐', label: 'Okay' },
+          good: { emoji: '🙂', label: 'Good' },
+          energized: { emoji: '🔥', label: 'High' },
+          zone: { emoji: '🧠', label: 'In the Zone' }
+        };
+        const todayMoodEntry = state.moodLogs[TODAY_ISO];
+        const todayMoodKey = todayMoodEntry && todayMoodEntry.mood ? todayMoodEntry.mood : '';
+        const moodBadge = document.getElementById('moodTodayBadge');
+        if (moodBadge) {
+          moodBadge.textContent = todayMoodKey && MOOD_META[todayMoodKey]
+            ? `${MOOD_META[todayMoodKey].emoji} ${MOOD_META[todayMoodKey].label}`
+            : 'Tap to log today';
+        }
+        document.querySelectorAll('[data-mood-pick]').forEach(btn => {
+          const k = btn.getAttribute('data-mood-pick');
+          const active = k === todayMoodKey;
+          btn.className = active
+            ? 'flex flex-col items-center gap-0.5 py-2 rounded-2xl border-2 border-m3-primary dark:border-m3-darkPrimary bg-m3-primaryContainer/60 dark:bg-m3-darkPrimaryContainer/60 transition scale-[1.02]'
+            : 'flex flex-col items-center gap-0.5 py-2 rounded-2xl border border-slate-200/80 dark:border-slate-700 bg-m3-surfaceVariant/50 dark:bg-m3-darkSurfaceVariant/40 hover:opacity-90 transition';
+        });
+        const stripEl = document.getElementById('moodHistoryStrip');
+        if (stripEl) {
+          stripEl.innerHTML = last7.map(iso => {
+            const entry = state.moodLogs[iso];
+            const meta = entry && MOOD_META[entry.mood];
+            const wd = new Date(iso + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 2);
+            return `
+              <div class="rounded-xl py-1.5 text-center ${iso === TODAY_ISO ? 'bg-m3-primaryContainer/40 dark:bg-m3-darkPrimaryContainer/30' : 'bg-m3-surfaceVariant/35 dark:bg-m3-darkSurfaceVariant/25'}">
+                <div class="text-[9px] font-semibold text-slate-400">${wd}</div>
+                <div class="text-sm mt-0.5">${meta ? meta.emoji : '·'}</div>
+              </div>
+            `;
+          }).join('');
+        }
+        const noteEl = document.getElementById('moodProductivityNote');
+        if (noteEl) {
+          const moodStats = {};
+          Object.keys(state.moodLogs).forEach(iso => {
+            const m = state.moodLogs[iso] && state.moodLogs[iso].mood;
+            if (!m || !MOOD_META[m]) return;
+            const doneOnDay = (state.tasks || []).filter(t => t.completed && ((t.completedAt || t.dueDate || '').slice(0, 10) === iso)).length;
+            if (!moodStats[m]) moodStats[m] = { days: 0, tasks: 0 };
+            moodStats[m].days++;
+            moodStats[m].tasks += doneOnDay;
+          });
+          const entries = Object.keys(moodStats).map(m => ({
+            m,
+            avg: moodStats[m].tasks / moodStats[m].days,
+            days: moodStats[m].days
+          })).sort((a, b) => b.avg - a.avg);
+          if (entries.length) {
+            const top = entries[0];
+            noteEl.textContent = `Highest output mood: ${MOOD_META[top.m].emoji} ${MOOD_META[top.m].label} (avg ${top.avg.toFixed(1)} tasks/day across ${top.days} day${top.days > 1 ? 's' : ''}).`;
+          } else {
+            noteEl.textContent = 'Log your mood for a few days to see which energy state gives your highest task completion.';
+          }
+        }
+      }
+
+      function bindInsightWidgetsOnce() {
+        if (insightWidgetsBound) return;
+        insightWidgetsBound = true;
+        document.querySelectorAll('[data-study-goal]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mins = Number(btn.getAttribute('data-study-goal')) || 180;
+            state.dailyStudyGoalMins = mins;
+            saveState();
+            dpHaptic(12);
+            renderInsightWidgets();
+            showToast(`Daily study goal set to ${formatMinutes(mins)}`);
+          });
+        });
+        document.querySelectorAll('[data-mood-pick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mood = btn.getAttribute('data-mood-pick');
+            if (!mood) return;
+            if (!state.moodLogs || typeof state.moodLogs !== 'object') state.moodLogs = {};
+            state.moodLogs[TODAY_ISO] = { mood, ts: Date.now() };
+            saveState();
+            dpHaptic(15);
+            renderInsightWidgets();
+            showToast('Mood check-in saved for today');
+          });
+        });
+      }
+
+      // ---- Monthly Consistency Heat Map Day Tasks Popup (Long-Press + Swipe Left=Prev / Right=Next) ----
+      let heatMapActiveIso = TODAY_ISO;
+      let heatMapLongPressBound = false;
+      let heatMapModalBound = false;
+
+      function shiftIsoDate(iso, deltaDays) {
+        const parts = String(iso || TODAY_ISO).split('-').map(Number);
+        const dt = new Date(parts[0], (parts[1] || 1) - 1, (parts[2] || 1) + deltaDays);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatHeatMapDayHeading(iso) {
+        try {
+          const dt = new Date(iso + 'T00:00:00');
+          return dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        } catch (_) {
+          return iso;
+        }
+      }
+
+      function getHeatMapDayRelativeLabel(iso) {
+        if (iso === TODAY_ISO) return 'Today';
+        if (iso === shiftIsoDate(TODAY_ISO, -1)) return 'Yesterday';
+        if (iso === shiftIsoDate(TODAY_ISO, 1)) return 'Tomorrow';
+        return iso;
+      }
+
+      function renderHeatMapTaskRow(t, isCompleted) {
+        const sub = (state.subjects || []).find(s => s.id === t.subjectId);
+        const diffMeta = typeof getDifficultyMeta === 'function' ? getDifficultyMeta(t.difficulty || t.priority) : null;
+        const diffBadge = diffMeta && diffMeta.label
+          ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${escapeHtml(diffMeta.label)}</span>`
+          : '';
+        return `
+          <li class="flex items-start gap-2.5 rounded-2xl px-3 py-2.5 border ${isCompleted ? 'bg-emerald-50/70 dark:bg-emerald-950/25 border-emerald-200/70 dark:border-emerald-900/50' : 'bg-m3-surfaceVariant/50 dark:bg-m3-darkSurfaceVariant/40 border-slate-200/70 dark:border-slate-800'}">
+            <span class="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${isCompleted ? 'bg-emerald-600 text-white' : 'border-2 border-amber-500/80 dark:border-amber-400/80'}">
+              ${isCompleted ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+            </span>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs sm:text-sm font-semibold break-words ${isCompleted ? 'line-through text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(t.title || 'Untitled task')}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] text-slate-500 dark:text-slate-400">
+                ${sub ? `<span class="inline-flex items-center gap-1 font-semibold" style="color:${escapeHtml(sub.color)}"><span class="w-1.5 h-1.5 rounded-full" style="background:${escapeHtml(sub.color)}"></span>${escapeHtml(sub.name)}</span>` : ''}
+                ${t.dueTime ? `<span class="inline-flex items-center gap-0.5"><i data-lucide="clock" class="w-3 h-3"></i>${escapeHtml(t.dueTime)}</span>` : ''}
+                ${diffBadge}
+              </div>
+            </div>
+          </li>
+        `;
+      }
+
+      function renderHeatMapDayModalContent(iso, slideDir) {
+        heatMapActiveIso = iso;
+        const titleEl = document.getElementById('heatMapDayTitle');
+        const subEl = document.getElementById('heatMapDaySubtitle');
+        const summaryEl = document.getElementById('heatMapDaySummary');
+        const contentEl = document.getElementById('heatMapDayContent');
+        if (!titleEl || !contentEl) return;
+
+        const completedTasks = (state.tasks || []).filter(t => {
+          if (!t.completed) return false;
+          const compIso = (t.completedAt || '').slice(0, 10);
+          const dueIso = (t.dueDate || '').slice(0, 10);
+          return compIso === iso || (!compIso && dueIso === iso);
+        });
+
+        const incompleteTasks = (state.tasks || []).filter(t => {
+          if (t.completed) return false;
+          const dueIso = (t.dueDate || '').slice(0, 10);
+          return dueIso === iso;
+        });
+
+        const isFrozen = (state.frozenDates || []).includes(iso);
+
+        titleEl.textContent = formatHeatMapDayHeading(iso);
+        if (subEl) subEl.textContent = `${getHeatMapDayRelativeLabel(iso)} · ${completedTasks.length} completed · ${incompleteTasks.length} incomplete`;
+
+        if (summaryEl) {
+          summaryEl.innerHTML = `
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+              <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>${completedTasks.length} Completed
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
+              <i data-lucide="circle-dashed" class="w-3.5 h-3.5"></i>${incompleteTasks.length} Incomplete
+            </span>
+            ${isFrozen ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300">❄ Freeze</span>` : ''}
+          `;
+        }
+
+        const completedSection = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Completed Tasks (${completedTasks.length})</h3>
+            </div>
+            ${completedTasks.length
+              ? `<ul class="space-y-2">${completedTasks.map(t => renderHeatMapTaskRow(t, true)).join('')}</ul>`
+              : `<div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 px-3.5 py-3 text-xs text-slate-400 dark:text-slate-500 text-center">No completed tasks on this day</div>`
+            }
+          </div>
+        `;
+
+        const incompleteSection = `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Incomplete Tasks (${incompleteTasks.length})</h3>
+            </div>
+            ${incompleteTasks.length
+              ? `<ul class="space-y-2">${incompleteTasks.map(t => renderHeatMapTaskRow(t, false)).join('')}</ul>`
+              : `<div class="rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 px-3.5 py-3 text-xs text-slate-400 dark:text-slate-500 text-center">No incomplete tasks scheduled for this day</div>`
+            }
+          </div>
+        `;
+
+        contentEl.innerHTML = completedSection + incompleteSection;
+
+        if (slideDir) {
+          contentEl.style.transition = 'none';
+          contentEl.style.transform = slideDir === 'prev' ? 'translateX(-18px)' : 'translateX(18px)';
+          contentEl.style.opacity = '0.65';
+          requestAnimationFrame(() => {
+            contentEl.style.transition = 'transform 160ms ease-out, opacity 160ms ease-out';
+            contentEl.style.transform = 'translateX(0)';
+            contentEl.style.opacity = '1';
+          });
+        }
+
+        if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons();
+      }
+
+      function openHeatMapDayModal(iso) {
+        bindHeatMapModalControlsOnce();
+        const modal = document.getElementById('heatMapDayModal');
+        if (!modal) return;
+        renderHeatMapDayModalContent(iso);
+        modal.classList.remove('hidden');
+      }
+
+      function bindHeatMapModalControlsOnce() {
+        if (heatMapModalBound) return;
+        heatMapModalBound = true;
+
+        const prevBtn = document.getElementById('heatMapDayPrevBtn');
+        const nextBtn = document.getElementById('heatMapDayNextBtn');
+        const swipeSurface = document.getElementById('heatMapDaySwipeSurface');
+
+        if (prevBtn) {
+          prevBtn.addEventListener('click', () => {
+            dpHaptic(12);
+            renderHeatMapDayModalContent(shiftIsoDate(heatMapActiveIso, -1), 'prev');
+          });
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            dpHaptic(12);
+            renderHeatMapDayModalContent(shiftIsoDate(heatMapActiveIso, 1), 'next');
+          });
+        }
+
+        if (swipeSurface) {
+          let touchStartX = 0;
+          let touchStartY = 0;
+          let trackingTouch = false;
+
+          swipeSurface.addEventListener('touchstart', e => {
+            if (!e.touches || e.touches.length !== 1) return;
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            trackingTouch = true;
+          }, { passive: true });
+
+          swipeSurface.addEventListener('touchend', e => {
+            if (!trackingTouch || !e.changedTouches || !e.changedTouches.length) return;
+            trackingTouch = false;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+              dpHaptic(12);
+              if (dx < 0) {
+                // Swipe LEFT -> previous day
+                renderHeatMapDayModalContent(shiftIsoDate(heatMapActiveIso, -1), 'prev');
+              } else {
+                // Swipe RIGHT -> next day
+                renderHeatMapDayModalContent(shiftIsoDate(heatMapActiveIso, 1), 'next');
+              }
+            }
+          }, { passive: true });
+
+          swipeSurface.addEventListener('touchcancel', () => {
+            trackingTouch = false;
+          }, { passive: true });
+        }
+      }
+
+      function bindHeatMapLongPressOnce() {
+        if (heatMapLongPressBound) return;
+        const hmGrid = document.getElementById('monthlyHeatMapGrid');
+        if (!hmGrid) return;
+        heatMapLongPressBound = true;
+
+        let lpTimer = null;
+        let lpStartX = 0;
+        let lpStartY = 0;
+
+        const clearLp = () => {
+          if (lpTimer) {
+            clearTimeout(lpTimer);
+            lpTimer = null;
+          }
+        };
+
+        hmGrid.addEventListener('pointerdown', e => {
+          const cell = e.target.closest('[data-heatmap-date]');
+          if (!cell) return;
+          const iso = cell.getAttribute('data-heatmap-date');
+          if (!iso) return;
+          clearLp();
+          lpStartX = e.clientX;
+          lpStartY = e.clientY;
+          lpTimer = setTimeout(() => {
+            lpTimer = null;
+            dpHaptic(20);
+            openHeatMapDayModal(iso);
+          }, 420);
+        });
+
+        hmGrid.addEventListener('pointermove', e => {
+          if (!lpTimer) return;
+          if (Math.hypot(e.clientX - lpStartX, e.clientY - lpStartY) > 10) {
+            clearLp();
+          }
+        });
+
+        hmGrid.addEventListener('pointerup', clearLp);
+        hmGrid.addEventListener('pointercancel', clearLp);
+        hmGrid.addEventListener('pointerleave', clearLp);
+
+        hmGrid.addEventListener('contextmenu', e => {
+          const cell = e.target.closest('[data-heatmap-date]');
+          if (!cell) return;
+          const iso = cell.getAttribute('data-heatmap-date');
+          if (!iso) return;
+          e.preventDefault();
+          clearLp();
+          dpHaptic(20);
+          openHeatMapDayModal(iso);
+        });
       }
 
       let studyChartInstance = null;
@@ -9773,9 +10425,61 @@
           const streakObj = typeof computeStreak === 'function' ? computeStreak() : { current: 0 };
           const af = state.activeFocus;
           const focusRunning = !!(af && af.endsAt && af.endsAt > Date.now());
+          const routinesAll = state.routines || [];
+          const routinesDoneToday = routinesAll.filter(r => (r.completedDates || []).includes(TODAY_ISO)).length;
+          const totalItemsToday = todayTasks.length + routinesAll.length;
+          const doneItemsToday = doneCount + routinesDoneToday;
+          const dailyPct = totalItemsToday > 0 ? Math.min(100, Math.round((doneItemsToday / totalItemsToday) * 100)) : 0;
+
+          const last7SetW = new Set();
+          for (let i = -6; i <= 0; i++) last7SetW.add(getRelativeIso(i));
+          const weekSessions = (state.focusSessions || []).filter(s => s && last7SetW.has(s.date) && !s.missedCheck);
+          const weekFocusMins = Math.round(weekSessions.reduce((sum, s) => sum + (Number(s.minutes) || 0), 0));
+          const subTotals = {};
+          weekSessions.forEach(s => {
+            if (!s.subjectId) return;
+            subTotals[s.subjectId] = (subTotals[s.subjectId] || 0) + (Number(s.minutes) || 0);
+          });
+          let topSubject = '';
+          let topSubMin = 0;
+          Object.keys(subTotals).forEach(sid => {
+            if (subTotals[sid] > topSubMin) {
+              topSubMin = subTotals[sid];
+              const subObj = (state.subjects || []).find(x => x.id === sid);
+              if (subObj && subObj.name) topSubject = subObj.name;
+            }
+          });
+
+          // Next upcoming countdown
+          const todayMs = new Date(TODAY_ISO + 'T00:00:00').getTime();
+          const upcomingCds = (state.countdowns || [])
+            .map(c => {
+              const ms = new Date((c.date || '') + 'T00:00:00').getTime();
+              const diffDays = isNaN(ms) ? -1 : Math.round((ms - todayMs) / 86400000);
+              return { title: c.title || 'Exam', date: c.date || '', days: diffDays };
+            })
+            .filter(c => c.days >= 0)
+            .sort((a, b) => a.days - b.days);
+          const cd1 = upcomingCds[0] || null;
+          const cd2 = upcomingCds[1] || null;
+
+          const curQuote = window._dpCurrentQuote || { text: 'Small consistent steps every day build unstoppable momentum.', author: 'DayPulse' };
+
           plugin.updateWidgetData({
             tasksDone: doneCount,
             tasksTotal: todayTasks.length,
+            routinesDone: routinesDoneToday,
+            routinesTotal: routinesAll.length,
+            dailyPct,
+            studyGoalMins: Math.max(15, Number(state.dailyStudyGoalMins) || 180),
+            weekFocusMins,
+            topSubject,
+            countdownTitle: cd1 ? cd1.title : '',
+            countdownDays: cd1 ? cd1.days : -1,
+            countdownDate: cd1 ? cd1.date : '',
+            countdownNext: cd2 ? `${cd2.title} (${cd2.days}d)` : '',
+            quoteText: curQuote.text || '',
+            quoteAuthor: curQuote.author || 'DayPulse',
             nextTask: up1,
             upcoming1: up1,
             upcoming2: up2,
@@ -10139,6 +10843,78 @@
         return '';
       }
 
+      const STUDY_GATE_BLOCKED_RE = /\b(shorts?|pranks?|comedy|roast|funny|memes?|full movie|movie trailer|trailer|teaser|web series|bigg boss|kapil sharma|stand[- ]?up|skit|parody|reaction|gossip|celebrity|bollywood|kollywood|tollywood|hollywood|cinema|whatsapp status|status video|viral video|daily vlog|mini vlog|travel vlog|vlog|lifestyle|haul|unboxing|mukbang|food review|street food|house tour|room tour|grwm|gaming|gameplay|free fire|bgmi|pubg|minecraft|gta|valorant|fortnite|roblox|call of duty|esports|official music video|lyric video|lyrics|dj remix|mashup|cover song|karaoke|ringtone|full song|audio song|jukebox|party song|dance video)\b/i;
+      const STUDY_GATE_ALLOW_RE = /\b(lecture|tutorial|explained|jee|neet|upsc|gate|cbse|ncert|icse|class\s*\d{1,2}|physics|chemistry|maths?|mathematics|biology|history|geography|economics|coding|programming|python|java|c\+\+|javascript|dsa|algorithm|course|revision|one shot|pyq|notes|syllabus|exam|solved|solution|theorem|formula|derivation|chapter|concept|iit|aiims|science|grammar|study|homework|academic|khan academy|physics wallah|unacademy|vedantu|nptel|3blue1brown|calculus|algebra|trigonometry|kinematics|thermodynamics|electrostatics|magnetism|optics|mechanics|statistics|probability|lesson|education|mock test|aptitude|reasoning|numericals)\b/i;
+
+      function evaluateStudyOnlyGate(item, rawUrl) {
+        const yf = ensureYtState();
+        const urlCheck = String(rawUrl || (item && item.url) || '').toLowerCase();
+        // 1. Always block YouTube Shorts URLs inside Study Player
+        if (/youtube\.com\/shorts\//i.test(urlCheck) || /\/shorts\//i.test(urlCheck)) {
+          return { allowed: false, reason: 'YouTube Shorts are blocked in Study-Only Player.' };
+        }
+        const chRaw = String((item && item.channel) || '').trim();
+        const chNorm = chRaw ? normalizeYtChannel(chRaw) : '';
+        const titleRaw = String((item && item.title) || '').trim();
+        const textCheck = (titleRaw + ' ' + chRaw).toLowerCase();
+
+        // 2. Channel type tag & blocklist/allowlist check
+        if (chNorm) {
+          const chType = (yf.channelTypes && yf.channelTypes[chNorm]) || '';
+          if (chType && chType !== 'study') {
+            return { allowed: false, reason: 'Channel "' + chRaw + '" is tagged as ' + chType + ' (not Study).' };
+          }
+          const isBlockedChan = (yf.blockedChannels || []).some(c => normalizeYtChannel(c) === chNorm);
+          if (isBlockedChan) {
+            return { allowed: false, reason: 'Channel "' + chRaw + '" is on your Blocked Channels list.' };
+          }
+        }
+
+        // 3. Custom blocked keywords from user settings
+        const customBlocked = Array.isArray(yf.customBlockedKeywords) ? yf.customBlockedKeywords : [];
+        for (let i = 0; i < customBlocked.length; i++) {
+          const kw = String(customBlocked[i] || '').trim().toLowerCase();
+          if (kw && textCheck.includes(kw)) {
+            return { allowed: false, reason: 'Blocked by your keyword "' + kw + '".' };
+          }
+        }
+
+        // 4. Offline study-vs-entertainment title/keyword gatekeeper
+        const hasStudySignal = STUDY_GATE_ALLOW_RE.test(textCheck);
+        const isAllowedChan = chNorm && (yf.allowedChannels || []).some(c => normalizeYtChannel(c) === chNorm);
+        const blockedMatch = titleRaw.match(STUDY_GATE_BLOCKED_RE);
+        if (blockedMatch && !isAllowedChan) {
+          return { allowed: false, reason: 'Non-study keyword detected ("' + blockedMatch[0] + '").' };
+        }
+        if (blockedMatch && !hasStudySignal) {
+          return { allowed: false, reason: 'Title looks non-study ("' + blockedMatch[0] + '").' };
+        }
+
+        // 5. Strict Allowlist check if user enabled Allow Only Study Channels
+        if (yf.mode === 'allowlist' && Array.isArray(yf.allowedChannels) && yf.allowedChannels.length > 0 && chNorm) {
+          if (!isAllowedChan && !hasStudySignal) {
+            return { allowed: false, reason: 'Strict Allowlist is ON — add "' + chRaw + '" as a Study channel first.' };
+          }
+        }
+        return { allowed: true, reason: isAllowedChan ? 'Approved Study Channel' : (hasStudySignal ? 'Verified Study Title' : 'Study Library Video') };
+      }
+
+      function renderStudyYtBlockedState(emptyState, item, reason) {
+        if (!emptyState) return;
+        emptyState.classList.remove('hidden');
+        emptyState.innerHTML = `
+          <div class="flex flex-col items-center justify-center gap-2.5 p-5 text-center">
+            <div class="w-11 h-11 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
+              <i data-lucide="shield-ban" class="w-6 h-6"></i>
+            </div>
+            <div class="text-sm font-bold text-white">Blocked by Study-Only Gatekeeper</div>
+            <p class="text-xs text-slate-300 max-w-xs leading-relaxed">${escapeHtml(reason || 'This video does not look study-related.')}</p>
+            ${item && item.title ? `<div class="text-[11px] text-slate-400 truncate max-w-xs">${escapeHtml(item.title)}</div>` : ''}
+          </div>
+        `;
+        if (window.lucide) window.lucide.createIcons();
+      }
+
       function addStudyYouTubeEntry(rawUrl, rawTitle, rawChan, subjectVal) {
         const parsed = parseYouTubeUrl(rawUrl || rawChan);
         if (!parsed) return null;
@@ -10430,6 +11206,13 @@
           if (forceBtn) {
             forceBtn.addEventListener('click', () => {
               const iframe = document.getElementById('studyYtIframe');
+              const gate = evaluateStudyOnlyGate(item, item.url);
+              if (!gate.allowed) {
+                if (iframe) { iframe.src = 'about:blank'; iframe.classList.add('hidden'); }
+                renderStudyYtBlockedState(emptyState, item, gate.reason);
+                showToast('Blocked: ' + gate.reason);
+                return;
+              }
               const embedUrl = buildStudyYtEmbedUrl(item);
               if (iframe && embedUrl) {
                 iframe.src = embedUrl;
@@ -10483,21 +11266,29 @@
         }
 
         if (item) {
+          const gate = evaluateStudyOnlyGate(item, item.url);
           if (titleEl) titleEl.textContent = item.title || item.channel || 'Study Video';
-          if (chanEl) chanEl.textContent = item.channel ? ('Channel: ' + item.channel) : 'Saved in DayPulse Study Library';
-          if (subBadge) subBadge.textContent = item.subject || 'General';
+          if (chanEl) chanEl.textContent = (item.channel ? ('Channel: ' + item.channel) : 'Study Library') + ' · ' + (gate.allowed ? gate.reason : 'Blocked');
+          if (subBadge) subBadge.textContent = gate.allowed ? (item.subject || 'Study') : 'Blocked';
           if (extLink) {
-            if (item.url) { extLink.href = item.url; extLink.classList.remove('hidden'); }
+            const stayLocked = !!(state.appBlockerEnabled && state.strictStayInApp);
+            if (item.url && gate.allowed && !stayLocked) { extLink.href = item.url; extLink.classList.remove('hidden'); }
             else { extLink.classList.add('hidden'); }
           }
-          const embedUrl = buildStudyYtEmbedUrl(item);
-          if (embedUrl && iframe && (!isLocalOrigin || forceEmbed)) {
-            iframe.src = embedUrl;
-            iframe.classList.remove('hidden');
-            if (emptyState) emptyState.classList.add('hidden');
-          } else {
+          if (!gate.allowed) {
             if (iframe) { iframe.src = 'about:blank'; iframe.classList.add('hidden'); }
-            renderStudyYtThumbnailFallback(emptyState, item, isLocalOrigin);
+            renderStudyYtBlockedState(emptyState, item, gate.reason);
+            showToast('Blocked: ' + gate.reason);
+          } else {
+            const embedUrl = buildStudyYtEmbedUrl(item);
+            if (embedUrl && iframe && (!isLocalOrigin || forceEmbed)) {
+              iframe.src = embedUrl;
+              iframe.classList.remove('hidden');
+              if (emptyState) emptyState.classList.add('hidden');
+            } else {
+              if (iframe) { iframe.src = 'about:blank'; iframe.classList.add('hidden'); }
+              renderStudyYtThumbnailFallback(emptyState, item, isLocalOrigin);
+            }
           }
         } else {
           if (titleEl) titleEl.textContent = 'Study YouTube Player';
@@ -10672,6 +11463,11 @@
         const parsed = parseYouTubeUrl(rawUrl || rawChan);
         const channelName = rawChan || (parsed && parsed.channelHandle) || '';
         const title = rawTitle || channelName || (parsed && parsed.playlistId ? 'Study Playlist' : 'Study Video');
+        const gateCheck = evaluateStudyOnlyGate({ title, channel: channelName, url: (parsed && parsed.url) || rawUrl }, rawUrl);
+        if (!gateCheck.allowed) {
+          showToast('Blocked: ' + gateCheck.reason);
+          return;
+        }
         ensureYtState();
         state.studyYouTube.unshift({
           id: 'syt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -12700,7 +13496,7 @@
         showToast('Updated score for ' + entry.name);
       });
 
-      ['taskModal', 'goalModal', 'listModal', 'categoryModal', 'reviewCardModal', 'routineModal', 'googleSignInModal', 'weekendRolloverModal', 'countdownModal', 'bundlesModal', 'unblockAppPickerModal', 'filterOrderModal', 'appBlockedModal', 'confirmModal'].forEach(id => {
+      ['taskModal', 'goalModal', 'listModal', 'categoryModal', 'reviewCardModal', 'routineModal', 'googleSignInModal', 'weekendRolloverModal', 'heatMapDayModal', 'countdownModal', 'bundlesModal', 'unblockAppPickerModal', 'filterOrderModal', 'appBlockedModal', 'confirmModal'].forEach(id => {
         const modal = document.getElementById(id);
         modal.addEventListener('click', e => {
           if (e.target === modal) closeModal(id);
@@ -14677,7 +15473,7 @@ service cloud.firestore {
             'Enable the DayPulse Accessibility Service to block distracting apps system-wide and auto-activate Study Mode (plus optional Focus Do Not Disturb) during Focus sessions.',
             'Search and unblock any installed app from your app drawer (hidden system apps are automatically excluded) while Phone/Call screens stay permanently protected.',
             'YouTube Filter: Block YouTube Shorts (exits cleanly to YouTube Home without closing YouTube), Block Specific Channels, or Allow Only Study Channels.',
-            'Channel Type Tags & Low-Quota Study Shelf: Tag channels as Study/Entertainment/Fun/Gaming, apply the 1-Tap Study-Only Preset, search saved lectures offline, and fetch latest study uploads via low-quota playlistItems.list with rel=0 same-channel playback.',
+            'Study-Only Embedded YouTube Player & Low-Quota Shelf: Plays clean youtube-nocookie.com lectures inside DayPulse (rel=0, no Shorts, no sidebar) with an automatic Study-Only gatekeeper (channel check + offline title/keyword check + Shorts block), Study/Entertainment/Fun/Gaming channel tags, and offline search.',
             'Website Blocker: Block distracting websites or allow only study websites inside supported mobile browsers.',
             'Priority Lock (Block Until Completed): Enable Priority Lock when adding a Task or Routine to save it in the separate Priority folder and lock Apps, Websites, and YouTube Shorts/Channels until you complete it (cannot delete or unblock early).',
             'Stay Inside DayPulse: Turn on this option in the Block tab so whenever BLOCK is active, you cannot leave DayPulse (Home, Recents, or other apps snap right back into DayPulse while emergency Phone/Calls remain allowed).',
@@ -14706,7 +15502,10 @@ service cloud.firestore {
           items: [
             'Track Goals & Achievements with both units and pts (points) progress — with optional Weekly (resets every Monday) or Monthly (resets 1st of every month) Repeat cycles.',
             'Auto-track goals by completed tasks, focus hours, or earned points (all points, task points, routine points, or per-subject points).',
-            'Review Streaks, Streak Freezes, Score Logs, and monthly highlights in the Stats & Achievements tabs.'
+            'Review Streaks, Streak Freezes, Score Logs, and monthly highlights in the Stats & Achievements tabs.',
+            'Monthly Consistency Heat Map Popup: Long-press any date in the Monthly Consistency Heat Map to view that day\'s Completed and Incomplete tasks, then swipe left for the previous day or swipe right for the next day.',
+            'Stats Insight Widgets: Track your Daily Study Goal (with customizable hour presets), Weekly Report & Best Time to Study window, 7-Day Habit Grid with 30-day completion rates, and daily Mood & Energy Check-In compared against task productivity.',
+            'Android Home-Screen Widgets (6 Widgets): Add DayPulse Tasks (+ Quick Add & progress bar), 1-Tap Focus Timer, Daily Progress & Quick Actions, Exam Countdown, Daily Study Goal & Weekly Tracker, and Daily Motivational Quote directly to your Android home screen.'
           ]
         },
         {
@@ -14929,6 +15728,8 @@ service cloud.firestore {
           setTimeout(() => {
             if (typeof openTaskModal === 'function') openTaskModal();
           }, 150);
+        } else if (lower.startsWith('daypulse://stats') || lower.includes('action=stats')) {
+          if (typeof setView === 'function') setView('stats');
         } else if (lower.startsWith('daypulse://stopwatch') || lower.includes('action=stopwatch')) {
           state.activeTab = 'focus';
           if (typeof renderTabs === 'function') renderTabs();
@@ -15693,6 +16494,8 @@ service cloud.firestore {
           const q = QUOTES[idx % QUOTES.length];
           textEl.textContent = '“' + q.text + '”';
           authorEl.textContent = '— ' + q.author;
+          window._dpCurrentQuote = { text: q.text, author: q.author };
+          if (typeof window.dpSyncNativeWidget === 'function') window.dpSyncNativeWidget();
         }
 
         renderQuote(currentIdx);
