@@ -1760,7 +1760,7 @@
               <p class="text-xs text-slate-500 dark:text-slate-400">Account, cloud backup, appearance, security &amp; connectors</p>
             </div>
           </div>
-          <span id="settingsVersionBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-m3-primaryContainer dark:bg-m3-darkPrimaryContainer text-m3-primary dark:text-m3-darkPrimary">v2.67</span>
+          <span id="settingsVersionBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-m3-primaryContainer dark:bg-m3-darkPrimaryContainer text-m3-primary dark:text-m3-darkPrimary">v2.67.5</span>
         </div>
 
         <!-- Group 1: Account & Appearance -->
@@ -1875,7 +1875,7 @@
                 </h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Download the latest DayPulse UI &amp; feature fixes directly from GitHub Pages without rebuilding an APK.</p>
               </div>
-              <span id="liveUpdateStateBadge" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Built-in v2.67</span>
+              <span id="liveUpdateStateBadge" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Built-in v2.67.5</span>
             </div>
 
             <div id="liveUpdateNotesBox" class="hidden rounded-2xl bg-m3-primaryContainer/60 dark:bg-m3-darkPrimaryContainer/60 border border-m3-primary/20 dark:border-m3-darkPrimary/25 px-3.5 py-2.5 text-xs text-slate-800 dark:text-slate-100 space-y-1">
@@ -2241,13 +2241,17 @@
           <div id="mcpCredsBox" class="hidden rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-800/50 p-3 space-y-1.5 text-xs">
             <div class="flex items-center justify-between gap-2">
               <span class="text-slate-600 dark:text-slate-300 font-semibold">Connect ID:</span>
-              <code id="mcpConnectIdText" class="font-mono font-bold text-emerald-700 dark:text-emerald-300">DP-XXXXXX</code>
+              <div class="inline-flex items-center gap-1.5">
+                <code id="mcpConnectIdText" class="font-mono font-bold text-emerald-700 dark:text-emerald-300">DP-XXXXXX</code>
+                <button id="mcpCopyIdBtn" type="button" class="px-2 py-0.5 rounded-lg bg-m3-surface dark:bg-m3-darkSurface text-[10px] font-semibold border border-slate-200 dark:border-slate-700">Copy</button>
+              </div>
             </div>
             <div class="flex items-center justify-between gap-2">
               <span class="text-slate-600 dark:text-slate-300 font-semibold">AI Sign-In PIN:</span>
               <div class="inline-flex items-center gap-1.5">
                 <code id="mcpConnectPinText" class="font-mono font-bold text-slate-800 dark:text-slate-100">••••••••</code>
                 <button id="mcpTogglePinBtn" type="button" class="px-2 py-0.5 rounded-lg bg-m3-surface dark:bg-m3-darkSurface text-[10px] font-semibold border border-slate-200 dark:border-slate-700">Show</button>
+                <button id="mcpCopyPinBtn" type="button" class="px-2 py-0.5 rounded-lg bg-m3-surface dark:bg-m3-darkSurface text-[10px] font-semibold border border-slate-200 dark:border-slate-700">Copy</button>
               </div>
             </div>
           </div>
@@ -2278,6 +2282,56 @@
             </label>
             <p id="mcpStatusMsg" class="text-[11px] text-slate-500 dark:text-slate-400">Paste your Cloudflare Worker URL and tap Create My Secure Account.</p>
           </div>
+
+          <!-- Step-by-Step Guide: How to Connect AI MCP Connectors -->
+          <details class="group rounded-2xl bg-m3-surfaceVariant/50 dark:bg-m3-darkSurfaceVariant/40 border border-slate-200/80 dark:border-slate-700/70 overflow-hidden">
+            <summary class="flex items-center justify-between gap-2 px-3.5 py-2.5 cursor-pointer select-none list-none text-xs font-bold text-slate-800 dark:text-slate-100 hover:bg-slate-200/50 dark:hover:bg-slate-800/50 transition">
+              <span class="inline-flex items-center gap-1.5">
+                <i data-lucide="book-open" class="w-3.5 h-3.5 text-m3-primary dark:text-m3-darkPrimary"></i>
+                <span>How to Connect AI MCP Connectors</span>
+              </span>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 transition-transform group-open:rotate-180"></i>
+            </summary>
+            <div class="px-3.5 pb-3.5 pt-2 space-y-3 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200/60 dark:border-slate-700/60">
+              <div class="space-y-1">
+                <div class="font-bold text-slate-800 dark:text-slate-100">1. Set up DayPulse first</div>
+                <ol class="list-decimal pl-4 space-y-0.5">
+                  <li>Paste your Cloudflare Worker URL above (ends in <code class="px-1 py-0.5 rounded bg-slate-200/70 dark:bg-slate-800">.workers.dev</code>).</li>
+                  <li>Tap <strong>Create My Secure Account</strong> to generate your unique <strong>Connect ID</strong> (<code class="font-mono">DP-XXXXXX</code>) and <strong>AI Sign-In PIN</strong>.</li>
+                  <li>Tap <strong>Sync Now</strong> once, then tap <strong>Copy MCP URL</strong>.</li>
+                </ol>
+              </div>
+              <div class="space-y-1">
+                <div class="font-bold text-slate-800 dark:text-slate-100">2. Connect in Claude (Web / Desktop / Mobile)</div>
+                <ol class="list-decimal pl-4 space-y-0.5">
+                  <li>Open <strong>Claude</strong> → <strong>Settings</strong> → <strong>Connectors</strong>.</li>
+                  <li>Tap <strong>Add custom connector</strong>, name it <strong>DayPulse</strong>, and paste your copied <strong>MCP URL</strong>.</li>
+                  <li>Tap <strong>Connect</strong>, enter your DayPulse <strong>Connect ID</strong> and <strong>AI Sign-In PIN</strong>, then approve access.</li>
+                </ol>
+              </div>
+              <div class="space-y-1">
+                <div class="font-bold text-slate-800 dark:text-slate-100">3. Connect in ChatGPT</div>
+                <ol class="list-decimal pl-4 space-y-0.5">
+                  <li>Open <strong>ChatGPT</strong> → <strong>Settings</strong> → <strong>Connectors</strong> (enable <strong>Developer Mode</strong> if shown under Advanced).</li>
+                  <li>Click <strong>Create</strong>, name it <strong>DayPulse</strong>, paste your copied <strong>MCP URL</strong>, and keep authentication set to <strong>OAuth</strong>.</li>
+                  <li>Sign in with your <strong>Connect ID</strong> and <strong>AI Sign-In PIN</strong> to link your tasks and routines.</li>
+                </ol>
+              </div>
+              <div class="space-y-1">
+                <div class="font-bold text-slate-800 dark:text-slate-100">4. Other MCP AI Apps</div>
+                <p>Any remote MCP-compatible AI client works—paste the copied <strong>MCP URL</strong> (ending in <code class="font-mono">/mcp</code>), select OAuth sign-in, and use your Connect ID and AI Sign-In PIN.</p>
+              </div>
+              <div class="rounded-xl bg-m3-surface dark:bg-m3-darkSurface border border-slate-200/70 dark:border-slate-700/70 p-2.5 space-y-1">
+                <div class="font-bold text-slate-800 dark:text-slate-100">Example commands to try</div>
+                <ul class="list-disc pl-4 space-y-0.5 text-slate-600 dark:text-slate-300">
+                  <li>“Show my incomplete tasks for today.”</li>
+                  <li>“Add a Hard task: Physics Kinematics PYQs due today at 6 PM.”</li>
+                  <li>“Mark my Maths worksheet task as completed.”</li>
+                  <li>“Summarize my routines and focus progress this week.”</li>
+                </ul>
+              </div>
+            </div>
+          </details>
         </div>
 
         <!-- Group 5: Help, Privacy & Feedback -->
@@ -15467,7 +15521,7 @@ service cloud.firestore {
       })();
 
       // ==================== APP GUIDE NOTES (Normal features only — no security features) ====================
-      const APP_GUIDE_VERSION = 'v2.67';
+      const APP_GUIDE_VERSION = 'v2.67.5';
       const APP_GUIDE_NOTES = [
         {
           id: 'tasks',
@@ -15567,6 +15621,7 @@ service cloud.firestore {
             'How to Import Data (Local File): Open the Stats tab -> "Data & Android Portability" -> tap "Import Backup", then select your saved DayPulse .json backup file to restore your data.',
             'Google Drive Backup & Restore: Tap "Sign in" in the top header to connect your Google account, auto-back up to Google Drive, restore on a new device, and sync tasks with Google Calendar.',
             'First-time installs start neat and clean with zero sample tasks, routines, goals, or block lists.',
+            'AI MCP Connectors: Open Settings → AI MCP Connector to copy your MCP URL and follow the built-in step-by-step guide to connect Claude, ChatGPT, or other MCP AI apps.',
             'Feedback & Ideas: Open the Stats tab and tap "Send Feedback" to submit your suggestions and feature ideas directly via the feedback form.'
           ]
         }
@@ -16822,8 +16877,8 @@ service cloud.firestore {
 
       // ==================== LIVE WEB UPDATER (ZERO-BUILD OTA) ====================
       (function initLiveWebUpdater() {
-        const DAYPULSE_WEB_VERSION = '2.67';
-        const DAYPULSE_WEB_BUILD = 267;
+        const DAYPULSE_WEB_VERSION = '2.67.5';
+        const DAYPULSE_WEB_BUILD = 272;
         const AUTO_CHECK_KEY = 'daypulse_ota_auto_check';
 
         const versionBadgeEl = document.getElementById('settingsVersionBadge');
@@ -17589,11 +17644,15 @@ service cloud.firestore {
 
         let showPin = false;
 
+        const DEFAULT_MCP_URL = 'https://daypulse-mcp.jayyoganbharasuk.workers.dev';
+        const MCP_APP_KEY = 'dpapp_1ff29410c293a9984bcfe6d72aecab41';
         function loadCfg() {
           try {
             const raw = localStorage.getItem(CFG_KEY);
-            return raw ? JSON.parse(raw) : { url: '', userId: '', pin: '', syncToken: '', autoSync: true };
-          } catch (_) { return { url: '', userId: '', pin: '', syncToken: '', autoSync: true }; }
+            const parsed = raw ? JSON.parse(raw) : { url: DEFAULT_MCP_URL, userId: '', pin: '', syncToken: '', autoSync: true };
+            if (!parsed.url) parsed.url = DEFAULT_MCP_URL;
+            return parsed;
+          } catch (_) { return { url: DEFAULT_MCP_URL, userId: '', pin: '', syncToken: '', autoSync: true }; }
         }
         function saveCfg(cfg) {
           try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
@@ -17644,6 +17703,18 @@ service cloud.firestore {
           showPin = !showPin;
           renderCreds();
         });
+        const copyIdBtn = document.getElementById('mcpCopyIdBtn');
+        if (copyIdBtn) copyIdBtn.addEventListener('click', async () => {
+          const idVal = loadCfg().userId || '';
+          if (!idVal) return;
+          try { await navigator.clipboard.writeText(idVal); showToast('Copied Connect ID: ' + idVal); } catch (_) { prompt('Copy Connect ID:', idVal); }
+        });
+        const copyPinBtn = document.getElementById('mcpCopyPinBtn');
+        if (copyPinBtn) copyPinBtn.addEventListener('click', async () => {
+          const pinVal = loadCfg().pin || '';
+          if (!pinVal) return;
+          try { await navigator.clipboard.writeText(pinVal); showToast('Copied AI Sign-In PIN'); } catch (_) { prompt('Copy AI Sign-In PIN:', pinVal); }
+        });
 
         function applyPendingOps(ops) {
           let applied = 0;
@@ -17654,15 +17725,21 @@ service cloud.firestore {
             if (op.type === 'add_task' && op.task && op.task.title) {
               if (!Array.isArray(state.tasks)) state.tasks = [];
               if (!state.tasks.some(t => t.id === op.task.id)) {
+                const defaultListId = (state.lists && state.lists[0] && state.lists[0].id) ? state.lists[0].id : 'list-default';
+                const targetListId = (state.activeListId && state.activeListId !== 'all-lists' && state.activeListId !== 'all') ? state.activeListId : defaultListId;
+                const reqSubName = String(op.task.subject || '').trim().toLowerCase();
+                const matchedSub = reqSubName ? (state.subjects || []).find(s => (s.name || '').toLowerCase() === reqSubName) : null;
                 state.tasks.unshift({
                   id: op.task.id,
                   title: String(op.task.title),
+                  notes: '',
                   dueDate: String(op.task.dueDate || todayIso),
                   dueTime: String(op.task.dueTime || ''),
-                  subject: String(op.task.subject || 'General'),
+                  subjectId: matchedSub ? matchedSub.id : '',
+                  subject: matchedSub ? matchedSub.name : String(op.task.subject || 'General'),
                   priority: op.task.priority || 'medium',
                   completed: false,
-                  listId: (state.activeListId && state.activeListId !== 'all') ? state.activeListId : 'list-default',
+                  listId: targetListId,
                   subtasks: []
                 });
                 applied++;
@@ -17705,7 +17782,7 @@ service cloud.firestore {
           regBtn.disabled = true;
           setStatus('Creating your private isolated account…', 'busy');
           try {
-            const res = await fetch(baseUrl + '/api/register', { method: 'POST' });
+            const res = await fetch(baseUrl + '/api/register', { method: 'POST', headers: { 'X-DayPulse-App': MCP_APP_KEY } });
             const data = await res.json();
             if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
             saveCfg({ url: baseUrl, userId: data.userId, pin: data.pin, syncToken: data.syncToken, autoSync: autoCb ? !!autoCb.checked : true });
@@ -17733,26 +17810,33 @@ service cloud.firestore {
           }
           if (!silent) setStatus('Syncing privately with AI MCP Worker…', 'busy');
           try {
-            const hdrs = { 'Authorization': 'Bearer ' + c.syncToken, 'Content-Type': 'application/json' };
+            const hdrs = { 'Authorization': 'Bearer ' + c.syncToken, 'Content-Type': 'application/json', 'X-DayPulse-App': MCP_APP_KEY };
             const getRes = await fetch(c.url + '/api/sync', { headers: hdrs });
             if (!getRes.ok) throw new Error('HTTP ' + getRes.status);
             const pull = await getRes.json();
             const { applied, ackIds } = applyPendingOps(pull.pendingOps || []);
             const todayIso = (typeof TODAY_ISO !== 'undefined' ? TODAY_ISO : new Date().toISOString().slice(0, 10));
+            const streakNow = typeof computeStreak === 'function' ? (computeStreak().current || 0) : 0;
+            const focusNow = typeof focusMinutesOn === 'function' ? Math.round(focusMinutesOn(todayIso) || 0) : 0;
+            const pointsNow = (state.scoreLog || []).reduce((sum, e) => sum + (Number(e && e.points) || 0), 0);
             const snapshot = {
               todayIso, ackOpIds: ackIds,
-              tasks: (state.tasks || []).slice(0, 200).map(t => ({
-                id: t.id, title: t.title, dueDate: t.dueDate || '', dueTime: t.dueTime || '',
-                subject: t.subject || 'General', priority: t.priority || 'medium', completed: !!t.completed
-              })),
+              tasks: (state.tasks || []).slice(0, 200).map(t => {
+                const subObj = (typeof getSubjectById === 'function' && t.subjectId) ? getSubjectById(t.subjectId) : null;
+                return {
+                  id: t.id, title: t.title, dueDate: t.dueDate || '', dueTime: t.dueTime || '',
+                  subject: (subObj && subObj.name) || t.subject || 'General',
+                  priority: t.priority || 'medium', completed: !!t.completed
+                };
+              }),
               routines: (state.routines || []).slice(0, 80).map(r => ({
                 id: r.id, title: r.title, period: r.period || 'morning', time: r.time || '',
                 doneToday: Array.isArray(r.completedDates) && r.completedDates.includes(todayIso)
               })),
               stats: {
-                streak: Number((state.streak && state.streak.current) || 0),
-                focusMinutesToday: Number(state.focusMinutesToday || 0),
-                points: Number(state.points || 0)
+                streak: Number(streakNow) || 0,
+                focusMinutesToday: Number(focusNow) || 0,
+                points: Number(pointsNow) || 0
               }
             };
             const postRes = await fetch(c.url + '/api/sync', { method: 'POST', headers: hdrs, body: JSON.stringify(snapshot) });
@@ -17777,17 +17861,40 @@ service cloud.firestore {
             prompt('Copy this MCP URL:', cleanMcpUrl);
           }
         });
-        if (revokeBtn) revokeBtn.addEventListener('click', async () => {
+        if (revokeBtn) revokeBtn.addEventListener('click', () => {
           const c = loadCfg();
-          if (!c.url || !c.syncToken) return;
-          if (!confirm('Disconnect ALL connected Claude / ChatGPT sessions? You can reconnect anytime with your Connect ID & PIN.')) return;
-          try {
-            const res = await fetch(c.url + '/api/revoke-all', { method: 'POST', headers: { 'Authorization': 'Bearer ' + c.syncToken } });
-            if (!res.ok) throw new Error('HTTP ' + res.status);
-            setStatus('All connected AIs disconnected instantly.', 'ok');
-            showToast('All AI sessions revoked');
-          } catch (e) {
-            setStatus('Could not revoke: ' + (e && e.message ? e.message : 'Error'), 'err');
+          const baseUrl = cleanBaseUrl((urlIn && urlIn.value) || c.url);
+          if (!baseUrl || !c.syncToken) {
+            showToast('Create your secure account first');
+            return;
+          }
+          const doRevoke = async () => {
+            revokeBtn.disabled = true;
+            setStatus('Disconnecting all connected AI sessions…', 'busy');
+            try {
+              const res = await fetch(baseUrl + '/api/revoke-all', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + c.syncToken, 'X-DayPulse-App': MCP_APP_KEY }
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+              setStatus('All connected AIs disconnected! They must sign in again.', 'ok');
+              showToast('Disconnected all AI sessions');
+            } catch (e) {
+              setStatus('Could not disconnect: ' + (e && e.message ? e.message : 'Check internet / Worker'), 'err');
+              showToast('Disconnect failed — check Worker & internet');
+            } finally {
+              revokeBtn.disabled = false;
+            }
+          };
+          if (typeof openConfirm === 'function') {
+            openConfirm(
+              'Disconnect All AIs?',
+              'This immediately revokes access for every connected Claude, ChatGPT, or MCP session. You can reconnect anytime with your Connect ID and AI Sign-In PIN.',
+              doRevoke
+            );
+          } else {
+            doRevoke();
           }
         });
 

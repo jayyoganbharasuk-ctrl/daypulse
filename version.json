@@ -1,6 +1,6 @@
 {
-  "webVersion": "2.67",
-  "webBuild": 267,
+  "webVersion": "2.67.5",
+  "webBuild": 272,
   "minNativeVersionCode": 76,
-  "notes": "v2.67: Added full-width bug-free Tasks Search bar, 4 new Android Home-Screen Widgets + upgraded Tasks & Focus widgets, Stats Insight Widgets, Monthly Heat Map long-press popup with swipe navigation, Study-Only YouTube Player gatekeeper, and Live OTA fix."
+  "notes": "v2.67.5: Fixed 'Disconnect All AIs' button (replaced blocked WebView confirm() with DayPulse's built-in M3 confirmation dialog + instant status feedback)."
 }
