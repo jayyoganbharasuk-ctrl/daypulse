@@ -1,6 +1,6 @@
 {
-  "webVersion": "2.67.7",
-  "webBuild": 274,
+  "webVersion": "2.67.8",
+  "webBuild": 275,
   "minNativeVersionCode": 76,
-  "notes": "v2.67.7: Added Connected AI Models list inside Settings \u2192 AI MCP Connector showing every connected AI (Claude, ChatGPT, Gemini) with active timestamp and 1-tap individual Disconnect."
+  "notes": "v2.67.8: Locked the MCP Worker URL field by default with an Edit icon button so you can only edit the URL after tapping Edit (Save/Enter locks it back)."
 }
