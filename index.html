@@ -2229,9 +2229,9 @@
             <div class="min-w-0">
               <h3 class="text-sm font-bold flex items-center gap-1.5 text-slate-800 dark:text-slate-100">
                 <i data-lucide="bot" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
-                <span>AI MCP Connector (Claude &amp; ChatGPT)</span>
+                <span>AI MCP Connector (Claude, ChatGPT &amp; Gemini)</span>
               </h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">Private per-user OAuth connection so Claude or ChatGPT can add, complete, remove, and summarize your tasks &amp; routines safely.</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">Connect Claude, ChatGPT, or Gemini to add, complete, remove, and summarize your tasks &amp; routines.</p>
             </div>
             <span id="mcpStatusBadge" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Not set</span>
           </div>
@@ -2281,6 +2281,18 @@
               <span>Auto-sync on open</span>
             </label>
             <p id="mcpStatusMsg" class="text-[11px] text-slate-500 dark:text-slate-400">Paste your Cloudflare Worker URL and tap Create My Secure Account.</p>
+          </div>
+
+          <!-- Connected AI Models List (Claude, ChatGPT, Gemini, etc.) -->
+          <div id="mcpConnectedAisBox" class="hidden rounded-2xl bg-m3-surfaceVariant/50 dark:bg-m3-darkSurfaceVariant/40 border border-slate-200/80 dark:border-slate-700/70 p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                <i data-lucide="plug-zap" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
+                <span>Connected AI Models</span>
+              </span>
+              <span id="mcpConnectedAisCount" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 active</span>
+            </div>
+            <div id="mcpConnectedAisList" class="space-y-1.5"></div>
           </div>
 
           <!-- Step-by-Step Guide: How to Connect AI MCP Connectors -->
@@ -15521,7 +15533,7 @@ service cloud.firestore {
       })();
 
       // ==================== APP GUIDE NOTES (Normal features only — no security features) ====================
-      const APP_GUIDE_VERSION = 'v2.67.5';
+      const APP_GUIDE_VERSION = 'v2.67.7';
       const APP_GUIDE_NOTES = [
         {
           id: 'tasks',
@@ -15532,7 +15544,8 @@ service cloud.firestore {
             'Create tasks with due dates, due times, subjects, subtasks, repeat rules, and difficulty/priority points.',
             'Use the full-width Search bar and Sort dropdown on the Tasks tab (search across task name, notes, subject, list, subtasks, priority, or date; 9 sort modes).',
             'Long-press the bottom Tasks tab to open Easy Task, Moderate Task, or Hard Tasks in a dedicated subject-wise popup modal with 1-tap Complete & Focus actions.',
-            'Use Task Bundles, Weekend Rollover, the AI Task Planner (sparkles icon), and the 2-min Pre-Task Alarm to stay ahead of deadlines.'
+            'Use Task Bundles, Weekend Rollover, the AI Task Planner (sparkles icon), and the 2-min Pre-Task Alarm to stay ahead of deadlines.',
+            'AI MCP Connector: Connect Claude, ChatGPT, or Gemini to manage your tasks and routines, and view or disconnect each connected AI model directly inside Settings.'
           ]
         },
         {
@@ -16877,8 +16890,8 @@ service cloud.firestore {
 
       // ==================== LIVE WEB UPDATER (ZERO-BUILD OTA) ====================
       (function initLiveWebUpdater() {
-        const DAYPULSE_WEB_VERSION = '2.67.5';
-        const DAYPULSE_WEB_BUILD = 272;
+        const DAYPULSE_WEB_VERSION = '2.67.7';
+        const DAYPULSE_WEB_BUILD = 274;
         const AUTO_CHECK_KEY = 'daypulse_ota_auto_check';
 
         const versionBadgeEl = document.getElementById('settingsVersionBadge');
@@ -17641,6 +17654,9 @@ service cloud.firestore {
         const autoCb = document.getElementById('mcpAutoSyncCheckbox');
         const badgeEl = document.getElementById('mcpStatusBadge');
         const msgEl = document.getElementById('mcpStatusMsg');
+        const connectedBox = document.getElementById('mcpConnectedAisBox');
+        const connectedCountEl = document.getElementById('mcpConnectedAisCount');
+        const connectedListEl = document.getElementById('mcpConnectedAisList');
 
         let showPin = false;
 
@@ -17658,7 +17674,28 @@ service cloud.firestore {
           try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
         }
         function cleanBaseUrl(u) {
-          return String(u || '').trim().replace(/\/+$/, '').replace(/\/mcp$/i, '');
+          let s = String(u || '').trim().replace(/\s+/g, '');
+          if (!s) return '';
+          if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+          try {
+            const parsed = new URL(s);
+            return parsed.origin;
+          } catch (_) {
+            return s.replace(/\/+$/, '').replace(/\/mcp$/i, '');
+          }
+        }
+        async function safeJsonResponse(res, endpointUrl) {
+          const text = await res.text();
+          const trimmed = String(text || '').trim();
+          const ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (trimmed.startsWith('<!') || trimmed.startsWith('<html') || (ct.includes('text/html') && !trimmed.startsWith('{'))) {
+            throw new Error('Server returned HTML (HTTP ' + res.status + ') instead of JSON at ' + endpointUrl + '. Check Worker URL or re-deploy Worker.');
+          }
+          try {
+            return JSON.parse(trimmed || '{}');
+          } catch (_) {
+            throw new Error('Invalid JSON (HTTP ' + res.status + ') from ' + endpointUrl + ': ' + trimmed.slice(0, 60));
+          }
         }
         function setStatus(text, tone) {
           if (msgEl) msgEl.textContent = text;
@@ -17683,6 +17720,116 @@ service cloud.firestore {
           if (idText) idText.textContent = c.userId || '';
           if (pinText) pinText.textContent = showPin ? (c.pin || '') : '••••••••';
           if (visBtn) visBtn.textContent = showPin ? 'Hide' : 'Show';
+          renderConnectedAis(c.connectedAis || [], hasAcc);
+        }
+
+        function formatShortTime(ts) {
+          if (!ts) return '';
+          try {
+            const d = new Date(Number(ts));
+            if (isNaN(d.getTime())) return '';
+            return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+          } catch (_) { return ''; }
+        }
+
+        function aiBadgeStyle(platformId) {
+          if (platformId === 'claude') return { dot: 'bg-amber-500', pill: 'bg-amber-100/90 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60' };
+          if (platformId === 'chatgpt') return { dot: 'bg-emerald-500', pill: 'bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60' };
+          if (platformId === 'gemini') return { dot: 'bg-blue-500', pill: 'bg-blue-100/90 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 border-blue-200/80 dark:border-blue-800/60' };
+          return { dot: 'bg-indigo-500', pill: 'bg-indigo-100/90 dark:bg-indigo-950/60 text-indigo-800 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-800/60' };
+        }
+
+        function renderConnectedAis(list, hasAcc) {
+          if (!connectedBox || !connectedListEl) return;
+          connectedBox.classList.toggle('hidden', !hasAcc);
+          if (!hasAcc) return;
+          const items = Array.isArray(list) ? list : [];
+          if (connectedCountEl) {
+            connectedCountEl.textContent = items.length + ' active';
+            connectedCountEl.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full ' + (
+              items.length > 0
+                ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+                : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            );
+          }
+          if (items.length === 0) {
+            connectedListEl.innerHTML = '<div class="text-[11px] text-slate-500 dark:text-slate-400">No AI models connected yet. Connect Claude, ChatGPT, or Gemini using the MCP URL above, then tap Sync Now.</div>';
+            return;
+          }
+          connectedListEl.innerHTML = '';
+          items.forEach(ai => {
+            const st = aiBadgeStyle(ai.platformId);
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-m3-surface dark:bg-m3-darkSurface border border-slate-200/70 dark:border-slate-700/60';
+            const left = document.createElement('div');
+            left.className = 'min-w-0 flex items-center gap-2';
+            const dot = document.createElement('span');
+            dot.className = 'w-2 h-2 rounded-full shrink-0 ' + st.dot;
+            const info = document.createElement('div');
+            info.className = 'min-w-0';
+            const titleRow = document.createElement('div');
+            titleRow.className = 'flex items-center gap-1.5 flex-wrap';
+            const badge = document.createElement('span');
+            badge.className = 'inline-flex items-center px-2 py-0.5 rounded-lg border text-[11px] font-bold ' + st.pill;
+            badge.textContent = ai.name || 'MCP Client';
+            titleRow.appendChild(badge);
+            if (ai.clientName && ai.clientName.toLowerCase() !== String(ai.name || '').toLowerCase() && ai.clientName !== 'MCP Client') {
+              const sub = document.createElement('span');
+              sub.className = 'text-[10px] text-slate-500 dark:text-slate-400 truncate';
+              sub.textContent = ai.clientName;
+              titleRow.appendChild(sub);
+            }
+            const meta = document.createElement('div');
+            meta.className = 'text-[10px] text-slate-500 dark:text-slate-400 mt-0.5';
+            const whenStr = formatShortTime(ai.lastUsedAt || ai.connectedAt);
+            meta.textContent = whenStr ? ('Active · ' + whenStr) : 'Connected';
+            info.appendChild(titleRow);
+            info.appendChild(meta);
+            left.appendChild(dot);
+            left.appendChild(info);
+
+            const discBtn = document.createElement('button');
+            discBtn.type = 'button';
+            discBtn.className = 'shrink-0 px-2 py-1 rounded-lg text-[10px] font-semibold bg-rose-100/80 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:opacity-90 transition';
+            discBtn.textContent = 'Disconnect';
+            discBtn.addEventListener('click', () => disconnectSingleAi(ai));
+
+            row.appendChild(left);
+            row.appendChild(discBtn);
+            connectedListEl.appendChild(row);
+          });
+        }
+
+        async function disconnectSingleAi(ai) {
+          const c = loadCfg();
+          const baseUrl = cleanBaseUrl((urlIn && urlIn.value) || c.url);
+          if (!baseUrl || !c.syncToken || !ai || !ai.connId) return;
+          const run = async () => {
+            setStatus('Disconnecting ' + (ai.name || 'AI') + '…', 'busy');
+            try {
+              const res = await fetch(baseUrl + '/api/revoke-one', {
+                method: 'POST',
+                headers: { 'Authorization': 'Bearer ' + c.syncToken, 'Content-Type': 'application/json', 'X-DayPulse-App': MCP_APP_KEY },
+                body: JSON.stringify({ connId: ai.connId })
+              });
+              const data = await safeJsonResponse(res, baseUrl + '/api/revoke-one');
+              if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+              const latest = loadCfg();
+              latest.connectedAis = Array.isArray(data.connectedAis) ? data.connectedAis : (latest.connectedAis || []).filter(x => x.connId !== ai.connId);
+              saveCfg(latest);
+              renderCreds();
+              setStatus('Disconnected ' + (ai.name || 'AI') + '.', 'ok');
+              showToast('Disconnected ' + (ai.name || 'AI'));
+            } catch (e) {
+              setStatus('Could not disconnect: ' + (e && e.message ? e.message : 'Check Worker / internet'), 'err');
+              showToast('Disconnect failed');
+            }
+          };
+          if (typeof openConfirm === 'function') {
+            openConfirm('Disconnect ' + (ai.name || 'AI') + '?', 'This immediately revokes access for this ' + (ai.name || 'AI') + ' connection. Other connected AIs will stay connected.', run);
+          } else {
+            run();
+          }
         }
 
         renderCreds();
@@ -17783,7 +17930,7 @@ service cloud.firestore {
           setStatus('Creating your private isolated account…', 'busy');
           try {
             const res = await fetch(baseUrl + '/api/register', { method: 'POST', headers: { 'X-DayPulse-App': MCP_APP_KEY } });
-            const data = await res.json();
+            const data = await safeJsonResponse(res, baseUrl + '/api/register');
             if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
             saveCfg({ url: baseUrl, userId: data.userId, pin: data.pin, syncToken: data.syncToken, autoSync: autoCb ? !!autoCb.checked : true });
             showPin = true;
@@ -17800,7 +17947,7 @@ service cloud.firestore {
 
         async function runMcpSync(silent) {
           const c = loadCfg();
-          if (urlIn && urlIn.value) { c.url = cleanBaseUrl(urlIn.value); saveCfg(c); }
+          if (urlIn && urlIn.value) { c.url = cleanBaseUrl(urlIn.value); urlIn.value = c.url; saveCfg(c); }
           if (!c.url || !c.syncToken) {
             if (!silent) {
               setStatus('Create your secure account first.', 'err');
@@ -17811,9 +17958,10 @@ service cloud.firestore {
           if (!silent) setStatus('Syncing privately with AI MCP Worker…', 'busy');
           try {
             const hdrs = { 'Authorization': 'Bearer ' + c.syncToken, 'Content-Type': 'application/json', 'X-DayPulse-App': MCP_APP_KEY };
-            const getRes = await fetch(c.url + '/api/sync', { headers: hdrs });
-            if (!getRes.ok) throw new Error('HTTP ' + getRes.status);
-            const pull = await getRes.json();
+            const syncUrl = c.url + '/api/sync';
+            const getRes = await fetch(syncUrl, { headers: hdrs });
+            const pull = await safeJsonResponse(getRes, syncUrl);
+            if (!getRes.ok || !pull.ok) throw new Error(pull.error || ('HTTP ' + getRes.status));
             const { applied, ackIds } = applyPendingOps(pull.pendingOps || []);
             const todayIso = (typeof TODAY_ISO !== 'undefined' ? TODAY_ISO : new Date().toISOString().slice(0, 10));
             const streakNow = typeof computeStreak === 'function' ? (computeStreak().current || 0) : 0;
@@ -17839,8 +17987,16 @@ service cloud.firestore {
                 points: Number(pointsNow) || 0
               }
             };
-            const postRes = await fetch(c.url + '/api/sync', { method: 'POST', headers: hdrs, body: JSON.stringify(snapshot) });
-            if (!postRes.ok) throw new Error('HTTP ' + postRes.status);
+            const postRes = await fetch(syncUrl, { method: 'POST', headers: hdrs, body: JSON.stringify(snapshot) });
+            const postData = await safeJsonResponse(postRes, syncUrl);
+            if (!postRes.ok || !postData.ok) throw new Error(postData.error || ('HTTP ' + postRes.status));
+            const ais = Array.isArray(postData.connectedAis) ? postData.connectedAis : (Array.isArray(pull.connectedAis) ? pull.connectedAis : null);
+            if (ais !== null) {
+              const updatedCfg = loadCfg();
+              updatedCfg.connectedAis = ais;
+              saveCfg(updatedCfg);
+              renderCreds();
+            }
             setStatus('Synced ' + new Date().toLocaleTimeString() + (applied > 0 ? (' · Applied ' + applied + ' AI change(s)') : ''), 'ok');
             if (!silent) showToast(applied > 0 ? ('Synced! Applied ' + applied + ' change(s) from AI') : 'DayPulse synced securely');
           } catch (e) {
@@ -17876,8 +18032,12 @@ service cloud.firestore {
                 method: 'POST',
                 headers: { 'Authorization': 'Bearer ' + c.syncToken, 'X-DayPulse-App': MCP_APP_KEY }
               });
-              const data = await res.json().catch(() => ({}));
+              const data = await safeJsonResponse(res, baseUrl + '/api/revoke-all').catch((err) => ({ ok: false, error: err && err.message }));
               if (!res.ok || !data.ok) throw new Error(data.error || ('HTTP ' + res.status));
+              const latestCfg = loadCfg();
+              latestCfg.connectedAis = [];
+              saveCfg(latestCfg);
+              renderCreds();
               setStatus('All connected AIs disconnected! They must sign in again.', 'ok');
               showToast('Disconnected all AI sessions');
             } catch (e) {
