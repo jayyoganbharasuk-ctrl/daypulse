@@ -1,6 +1,6 @@
 {
-  "webVersion": "2.67.8",
-  "webBuild": 275,
+  "webVersion": "2.67.9",
+  "webBuild": 276,
   "minNativeVersionCode": 76,
-  "notes": "v2.67.8: Locked the MCP Worker URL field by default with an Edit icon button so you can only edit the URL after tapping Edit (Save/Enter locks it back)."
+  "notes": "v2.67.9: Added 10 David Goggins motivational quotes to the Motivational Quotes card, Quote Widget, and Daily Quotes banner."
 }

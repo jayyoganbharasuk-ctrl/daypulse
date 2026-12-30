@@ -5503,7 +5503,11 @@
           'Show up even on low-energy days — streaks are forged there.',
           'Clarity comes from action, not overthinking.',
           'Finish one meaningful task before checking distractions.',
-          'Steady effort compounds faster than you think.'
+          'Steady effort compounds faster than you think.',
+          'Stay hard — do not stop when you are tired, stop when you are done.',
+          'When your mind says you are done, you are only 40% done.',
+          'Nobody is coming to save you. Your life is 100% your responsibility.',
+          'Be uncommon amongst uncommon people.'
         ];
         const qEl = document.getElementById('dailyQuoteText');
         if (qEl) {
@@ -15539,7 +15543,7 @@ service cloud.firestore {
       })();
 
       // ==================== APP GUIDE NOTES (Normal features only — no security features) ====================
-      const APP_GUIDE_VERSION = 'v2.67.8';
+      const APP_GUIDE_VERSION = 'v2.67.9';
       const APP_GUIDE_NOTES = [
         {
           id: 'tasks',
@@ -16574,7 +16578,17 @@ service cloud.firestore {
           { text: 'One hour of deep, distraction-free study beats five hours of half-focused scrolling.', author: 'DayPulse' },
           { text: 'Winners are not people who never fail, but people who never quit.', author: 'Edwin Louis Cole' },
           { text: 'Every expert was once a beginner who refused to give up.', author: 'Helen Hayes' },
-          { text: 'Make each day your masterpiece.', author: 'John Wooden' }
+          { text: 'Make each day your masterpiece.', author: 'John Wooden' },
+          { text: 'You are in danger of living a life so comfortable and soft that you will die without ever realizing your true potential.', author: 'David Goggins' },
+          { text: 'Do not stop when you are tired. Stop when you are done.', author: 'David Goggins' },
+          { text: 'When you think you are done, you are only 40% done.', author: 'David Goggins' },
+          { text: 'Be uncommon amongst uncommon people.', author: 'David Goggins' },
+          { text: 'The most important conversations you will ever have are the ones you have with yourself.', author: 'David Goggins' },
+          { text: 'Suffering is the true test of life. Callous your mind every single day.', author: 'David Goggins' },
+          { text: 'Nobody cares what you did yesterday. What have you done today to better yourself?', author: 'David Goggins' },
+          { text: 'Motivation is temporary. Discipline and obsession keep you going when you do not feel like it.', author: 'David Goggins' },
+          { text: 'If you want to master your mind and remove your governor, you have to become addicted to hard work.', author: 'David Goggins' },
+          { text: 'Stay hard. Show up every single day, especially when it hurts.', author: 'David Goggins' }
         ];
 
         const textEl = document.getElementById('motivationalQuoteText');
@@ -16896,8 +16910,8 @@ service cloud.firestore {
 
       // ==================== LIVE WEB UPDATER (ZERO-BUILD OTA) ====================
       (function initLiveWebUpdater() {
-        const DAYPULSE_WEB_VERSION = '2.67.8';
-        const DAYPULSE_WEB_BUILD = 275;
+        const DAYPULSE_WEB_VERSION = '2.67.9';
+        const DAYPULSE_WEB_BUILD = 276;
         const AUTO_CHECK_KEY = 'daypulse_ota_auto_check';
 
         const versionBadgeEl = document.getElementById('settingsVersionBadge');
