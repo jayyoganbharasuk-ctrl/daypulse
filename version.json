@@ -1,6 +1,6 @@
 {
-  "webVersion": "2.67.9",
-  "webBuild": 276,
+  "webVersion": "2.67.10",
+  "webBuild": 277,
   "minNativeVersionCode": 76,
-  "notes": "v2.67.9: Added 10 David Goggins motivational quotes to the Motivational Quotes card, Quote Widget, and Daily Quotes banner."
+  "notes": "v2.67.10: Fixed AI MCP Sync Now and Disconnect All AIs requests (added cache: no-store, cleaned GET headers, and paired with Worker v2.3.6 origin fix for https://daypulse.app)."
 }

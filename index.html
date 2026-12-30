@@ -15543,7 +15543,7 @@ service cloud.firestore {
       })();
 
       // ==================== APP GUIDE NOTES (Normal features only — no security features) ====================
-      const APP_GUIDE_VERSION = 'v2.67.9';
+      const APP_GUIDE_VERSION = 'v2.67.10';
       const APP_GUIDE_NOTES = [
         {
           id: 'tasks',
@@ -16910,8 +16910,8 @@ service cloud.firestore {
 
       // ==================== LIVE WEB UPDATER (ZERO-BUILD OTA) ====================
       (function initLiveWebUpdater() {
-        const DAYPULSE_WEB_VERSION = '2.67.9';
-        const DAYPULSE_WEB_BUILD = 276;
+        const DAYPULSE_WEB_VERSION = '2.67.10';
+        const DAYPULSE_WEB_BUILD = 277;
         const AUTO_CHECK_KEY = 'daypulse_ota_auto_check';
 
         const versionBadgeEl = document.getElementById('settingsVersionBadge');
@@ -17709,7 +17709,9 @@ service cloud.firestore {
           const trimmed = String(text || '').trim();
           const ct = (res.headers.get('content-type') || '').toLowerCase();
           if (trimmed.startsWith('<!') || trimmed.startsWith('<html') || (ct.includes('text/html') && !trimmed.startsWith('{'))) {
-            throw new Error('Server returned HTML (HTTP ' + res.status + ') instead of JSON at ' + endpointUrl + '. Check Worker URL or re-deploy Worker.');
+            const tm = trimmed.match(/<title[^>]*>([^<]{1,80})<\/title>/i);
+            const hint = tm ? (' [' + tm[1].trim() + ']') : '';
+            throw new Error('Server returned HTML (HTTP ' + res.status + ')' + hint + ' instead of JSON at ' + endpointUrl + '. Re-deploy Worker v2.3.6 or check network.');
           }
           try {
             return JSON.parse(trimmed || '{}');
@@ -17829,6 +17831,7 @@ service cloud.firestore {
             try {
               const res = await fetch(baseUrl + '/api/revoke-one', {
                 method: 'POST',
+                cache: 'no-store',
                 headers: { 'Authorization': 'Bearer ' + c.syncToken, 'Content-Type': 'application/json', 'X-DayPulse-App': MCP_APP_KEY },
                 body: JSON.stringify({ connId: ai.connId })
               });
@@ -18040,9 +18043,10 @@ service cloud.firestore {
           }
           if (!silent) setStatus('Syncing privately with AI MCP Worker…', 'busy');
           try {
+            const getHdrs = { 'Authorization': 'Bearer ' + c.syncToken, 'X-DayPulse-App': MCP_APP_KEY };
             const hdrs = { 'Authorization': 'Bearer ' + c.syncToken, 'Content-Type': 'application/json', 'X-DayPulse-App': MCP_APP_KEY };
             const syncUrl = c.url + '/api/sync';
-            const getRes = await fetch(syncUrl, { headers: hdrs });
+            const getRes = await fetch(syncUrl, { method: 'GET', cache: 'no-store', headers: getHdrs });
             const pull = await safeJsonResponse(getRes, syncUrl);
             if (!getRes.ok || !pull.ok) throw new Error(pull.error || ('HTTP ' + getRes.status));
             const { applied, ackIds } = applyPendingOps(pull.pendingOps || []);
@@ -18070,7 +18074,7 @@ service cloud.firestore {
                 points: Number(pointsNow) || 0
               }
             };
-            const postRes = await fetch(syncUrl, { method: 'POST', headers: hdrs, body: JSON.stringify(snapshot) });
+            const postRes = await fetch(syncUrl, { method: 'POST', cache: 'no-store', headers: hdrs, body: JSON.stringify(snapshot) });
             const postData = await safeJsonResponse(postRes, syncUrl);
             if (!postRes.ok || !postData.ok) throw new Error(postData.error || ('HTTP ' + postRes.status));
             const ais = Array.isArray(postData.connectedAis) ? postData.connectedAis : (Array.isArray(pull.connectedAis) ? pull.connectedAis : null);
@@ -18113,6 +18117,7 @@ service cloud.firestore {
             try {
               const res = await fetch(baseUrl + '/api/revoke-all', {
                 method: 'POST',
+                cache: 'no-store',
                 headers: { 'Authorization': 'Bearer ' + c.syncToken, 'X-DayPulse-App': MCP_APP_KEY }
               });
               const data = await safeJsonResponse(res, baseUrl + '/api/revoke-all').catch((err) => ({ ok: false, error: err && err.message }));
