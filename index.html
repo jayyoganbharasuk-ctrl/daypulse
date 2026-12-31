@@ -15569,7 +15569,7 @@ service cloud.firestore {
       })();
 
       // ==================== APP GUIDE NOTES (Normal features only — no security features) ====================
-      const APP_GUIDE_VERSION = 'v2.68.2';
+      const APP_GUIDE_VERSION = 'v2.68.3';
       const APP_GUIDE_NOTES = [
         {
           id: 'tasks',
@@ -16937,8 +16937,8 @@ service cloud.firestore {
 
       // ==================== LIVE WEB UPDATER (ZERO-BUILD OTA) ====================
       (function initLiveWebUpdater() {
-        const DAYPULSE_WEB_VERSION = '2.68.2';
-        const DAYPULSE_WEB_BUILD = 280;
+        const DAYPULSE_WEB_VERSION = '2.68.3';
+        const DAYPULSE_WEB_BUILD = 281;
         const AUTO_CHECK_KEY = 'daypulse_ota_auto_check';
 
         const versionBadgeEl = document.getElementById('settingsVersionBadge');
@@ -17992,16 +17992,18 @@ service cloud.firestore {
                 state.tasks.unshift({
                   id: op.task.id,
                   title: String(op.task.title),
-                  notes: '',
+                  notes: String(op.task.notes || ''),
                   dueDate: String(op.task.dueDate || todayIso),
                   dueTime: String(op.task.dueTime || ''),
-                  subjectId: matchedSub ? matchedSub.id : '',
+                  subjectId: matchedSub ? matchedSub.id : (typeof detectSubjectId === 'function' ? detectSubjectId(String(op.task.title)) : ''),
                   subject: matchedSub ? matchedSub.name : String(op.task.subject || 'General'),
                   priority: op.task.priority || 'medium',
-                  notes: String(op.task.notes || ''),
                   starred: !!op.task.starred,
                   inProgress: !!op.task.inProgress,
+                  isWeekend: false,
+                  repeat: 'none',
                   completed: false,
+                  completedAt: null,
                   listId: targetListId,
                   subtasks: []
                 });
@@ -18267,7 +18269,8 @@ service cloud.firestore {
               renderCreds();
             }
             setStatus('Synced ' + new Date().toLocaleTimeString() + (applied > 0 ? (' · Applied ' + applied + ' AI change(s)') : ''), 'ok');
-            if (!silent) showToast(applied > 0 ? ('Synced! Applied ' + applied + ' change(s) from AI') : 'DayPulse synced securely');
+            if (applied > 0) showToast('Synced! Applied ' + applied + ' change(s) from AI');
+            else if (!silent) showToast('DayPulse synced securely');
           } catch (e) {
             setStatus('Sync error: ' + (e && e.message ? e.message : 'Check URL/internet'), 'err');
             if (!silent) showToast('MCP sync failed');
@@ -18340,6 +18343,41 @@ service cloud.firestore {
             try { await runMcpSync(true); } finally { mcpSyncRunning = false; }
           }, 2500);
         };
+
+        let lastMcpResumeSync = 0;
+        async function pullMcpOpsOnly() {
+          if (mcpSyncRunning || document.hidden || navigator.onLine === false) return;
+          const c = loadCfg();
+          if (c.autoSync === false || !c.url || !c.syncToken) return;
+          mcpSyncRunning = true;
+          try {
+            const getHdrs = { 'Authorization': 'Bearer ' + c.syncToken, 'X-DayPulse-App': MCP_APP_KEY };
+            const syncUrl = c.url + '/api/sync';
+            const getRes = await fetch(syncUrl, { method: 'GET', cache: 'no-store', headers: getHdrs });
+            const pull = await safeJsonResponse(getRes, syncUrl);
+            if (getRes.ok && pull && pull.ok && Array.isArray(pull.pendingOps) && pull.pendingOps.length > 0) {
+              mcpSyncRunning = false;
+              await runMcpSync(true);
+              return;
+            }
+          } catch (_) {
+          } finally {
+            mcpSyncRunning = false;
+          }
+        }
+
+        function triggerResumeMcpSync() {
+          const now = Date.now();
+          if (now - lastMcpResumeSync < 4000) return;
+          lastMcpResumeSync = now;
+          pullMcpOpsOnly();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) triggerResumeMcpSync();
+        });
+        window.addEventListener('focus', triggerResumeMcpSync);
+        setInterval(pullMcpOpsOnly, 15000);
 
         setTimeout(() => {
           const c = loadCfg();

@@ -1,6 +1,6 @@
 {
-  "webVersion": "2.68.2",
-  "webBuild": 280,
+  "webVersion": "2.68.3",
+  "webBuild": 281,
   "minNativeVersionCode": 76,
-  "notes": "Remote Focus Timer control from connected AI models: start, pause, and stop the Focus Timer countdown by voice or chat."
+  "notes": "Instant AI sync on app resume, 15s foreground sync check, and reliable task/timer updates from connected AI models."
 }
