@@ -18063,7 +18063,7 @@ service cloud.firestore {
               }
             } else if (op.type === 'set_active_task') {
               const tasksArr = state.tasks || [];
-              if (op.clear) {
+              if (op.clear || !op.id) {
                 tasksArr.forEach(x => { if (x.inProgress) { x.inProgress = false; applied++; } });
               } else {
                 const target = tasksArr.find(x => x.id === op.id || (op.title && (x.title || '').toLowerCase() === String(op.title).toLowerCase()));
