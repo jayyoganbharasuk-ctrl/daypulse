@@ -275,6 +275,9 @@
           <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400"></i>
           <span id="streakCountText">5d streak</span>
         </div>
+        <div id="dailyComboPill" class="hidden inline-flex items-center gap-1 px-2 py-1 rounded-full bg-indigo-100/90 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] sm:text-xs font-bold" title="Daily Momentum Combo: combine Tasks, Routines &amp; Focus today">
+          <span id="dailyComboText">1.5x</span>
+        </div>
         <div id="pointsPill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100/90 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200 text-[11px] sm:text-xs font-semibold" title="Total task points">
           <i data-lucide="award" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400"></i>
           <span id="headerPointsText">0 pts</span>
@@ -4025,6 +4028,9 @@
           clearTimeout(window._dpNativeWidgetTimer);
           window._dpNativeWidgetTimer = setTimeout(() => window.dpSyncNativeWidget(), 400);
         }
+        if (!skipPendingFlag && !window._dpMcpApplyingRemote && typeof window._dpScheduleMcpSync === 'function') {
+          window._dpScheduleMcpSync();
+        }
         if (state.roomPasscode) {
           sessionRoomPasscode = state.roomPasscode;
           delete state.roomPasscode;
@@ -5428,6 +5434,25 @@
         const scoreStats = computeScoreStats();
         const hdrPtsEl = document.getElementById('headerPointsText');
         if (hdrPtsEl) hdrPtsEl.textContent = scoreStats.totalPoints + ' pts';
+        const comboPill = document.getElementById('dailyComboPill');
+        const comboText = document.getElementById('dailyComboText');
+        if (comboPill && comboText) {
+          const didTaskToday = (state.tasks || []).some(t => t.completed && (t.completedAt === TODAY_ISO || t.dueDate === TODAY_ISO));
+          const didRoutineToday = (state.routines || []).some(r => Array.isArray(r.completedDates) && r.completedDates.includes(TODAY_ISO));
+          const didFocusToday = (typeof focusMinutesOn === 'function' ? focusMinutesOn(TODAY_ISO) : 0) >= 15;
+          const pillars = (didTaskToday ? 1 : 0) + (didRoutineToday ? 1 : 0) + (didFocusToday ? 1 : 0);
+          if (pillars >= 3) {
+            comboText.textContent = '🔥 2x Combo';
+            comboPill.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-100/90 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] sm:text-xs font-bold';
+            comboPill.title = 'Full 3-pillar combo today: Tasks + Routines + 15m+ Focus!';
+          } else if (pillars === 2) {
+            comboText.textContent = '⚡ 1.5x';
+            comboPill.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full bg-indigo-100/90 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] sm:text-xs font-bold';
+            comboPill.title = '2-pillar combo today! Complete all 3 (Task + Routine + 15m Focus) for 2x Combo.';
+          } else {
+            comboPill.className = 'hidden';
+          }
+        }
         updateNetworkSyncPill();
       }
 
@@ -5805,7 +5830,7 @@
           const renderTaskCardHtml = (task) => {
             const list = getListById(task.listId);
             const isOverdue = task.dueDate && task.dueDate < TODAY_ISO;
-            const isOngoing = ongoingTaskId && task.id === ongoingTaskId;
+            const isOngoing = (ongoingTaskId && task.id === ongoingTaskId) || (!!task.inProgress && !task.completed);
             const inFocusNow = isOngoing && isFocusOnTask(task.id);
             const prioColors = {
               high: 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300',
@@ -8504,13 +8529,11 @@
           showToast('No completed tasks to clear');
           return;
         }
-        openConfirm('Archive completed tasks?', 'This will hide ' + compCount + ' completed task(s) from the list while preserving your lifetime points and streak history.', () => {
-          state.tasks.forEach(t => {
-            if (t.completed && !isHiddenItem('taskIds', t.id)) t.archived = true;
-          });
+        openConfirm('Permanently delete completed tasks?', 'This permanently deletes ' + compCount + ' completed task(s) so neither DayPulse nor connected AI models can see them. Your lifetime points and streak history are preserved.', () => {
+          state.tasks = (state.tasks || []).filter(t => !t.completed && !t.archived);
           saveState();
           renderAll();
-          showToast('Archived completed tasks (points & streak preserved)');
+          showToast('Deleted completed tasks permanently');
         });
       });
 
@@ -10224,6 +10247,10 @@
 
       document.getElementById('exportJsonBtn').addEventListener('click', () => {
         const exportObj = backupSafeState();
+        try {
+          const mcpRaw = localStorage.getItem('daypulse_mcp_cfg_v2');
+          if (mcpRaw) exportObj._mcpConfig = JSON.parse(mcpRaw);
+        } catch (_) {}
         const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
         downloadOrShareFile('daypulse-backup-' + TODAY_ISO + '.json', blob, 'application/json')
           .then(savedPath => {
@@ -10245,6 +10272,7 @@
               showToast('Encrypted backups are disabled in this build');
               return;
             }
+            const restoredMcpCfg = (parsed && parsed._mcpConfig && typeof parsed._mcpConfig === 'object') ? parsed._mcpConfig : null;
             parsed = sanitizeImportedObject(parsed);
             if (!parsed || !Array.isArray(parsed.tasks) || !Array.isArray(parsed.lists)) {
               showToast('Invalid backup file format');
@@ -10256,6 +10284,12 @@
               'Found backup (' + impSummary + '). This replaces everything on this device with the selected JSON file. Unsynced changes will be lost.',
               () => {
                 applyRestoredState(parsed, false);
+                if (restoredMcpCfg && restoredMcpCfg.userId && restoredMcpCfg.syncToken) {
+                  try {
+                    localStorage.setItem('daypulse_mcp_cfg_v2', JSON.stringify(restoredMcpCfg));
+                    if (typeof window._dpRefreshMcpUi === 'function') window._dpRefreshMcpUi();
+                  } catch (_) {}
+                }
                 saveState();
                 showToast('Restored ' + impSummary);
               }
@@ -12261,25 +12295,17 @@
 
       document.getElementById('clearViewDataBtn').addEventListener('click', () => {
         openConfirm(
-          'Clear tasks, routines, goals & bundles from the screen?',
-          'They disappear from your Tasks, Routines, Achievements and Bundles screens, but stay saved on this device and in Google Drive. Your points, streak and stats keep their history. You can bring them back anytime with "Show Cleared Items".',
+          'Permanently delete all tasks, routines, goals & bundles?',
+          'This permanently deletes every task, routine, goal, and bundle from this device, Google Drive, and connected AI models. Your lifetime points and streak history remain intact.',
           () => {
-            const prev = state.clearedView || { taskIds: [], routineIds: [], goalIds: [], bundleIds: [] };
-            const merge = (a, b) => Array.from(new Set((a || []).concat(b)));
-            state.clearedView = {
-              taskIds: merge(prev.taskIds, state.tasks.map(t => t.id)),
-              routineIds: merge(prev.routineIds, (state.routines || []).map(r => r.id)),
-              goalIds: merge(prev.goalIds, (state.goals || []).map(g => g.id)),
-              bundleIds: merge(prev.bundleIds, (state.taskBundles || []).map(b => b.id))
-            };
-            // Only a "hidden" list is saved — every task/routine/goal/bundle is still stored locally and in Drive
+            state.tasks = [];
+            state.routines = [];
+            state.goals = [];
+            state.taskBundles = [];
+            state.clearedView = null;
             saveState();
             renderAll();
-            showToast('Screen cleared (data still saved)', () => {
-              state.clearedView = (prev.taskIds || []).length || (prev.routineIds || []).length || (prev.goalIds || []).length || (prev.bundleIds || []).length ? prev : null;
-              saveState();
-              renderAll();
-            });
+            showToast('All tasks, routines, goals & bundles permanently deleted');
           }
         );
       });
@@ -15543,7 +15569,7 @@ service cloud.firestore {
       })();
 
       // ==================== APP GUIDE NOTES (Normal features only — no security features) ====================
-      const APP_GUIDE_VERSION = 'v2.67.10';
+      const APP_GUIDE_VERSION = 'v2.68.1';
       const APP_GUIDE_NOTES = [
         {
           id: 'tasks',
@@ -15555,7 +15581,7 @@ service cloud.firestore {
             'Use the full-width Search bar and Sort dropdown on the Tasks tab (search across task name, notes, subject, list, subtasks, priority, or date; 9 sort modes).',
             'Long-press the bottom Tasks tab to open Easy Task, Moderate Task, or Hard Tasks in a dedicated subject-wise popup modal with 1-tap Complete & Focus actions.',
             'Use Task Bundles, Weekend Rollover, the AI Task Planner (sparkles icon), and the 2-min Pre-Task Alarm to stay ahead of deadlines.',
-            'AI MCP Connector: Connect Claude, ChatGPT, or Gemini to manage your tasks and routines, and view or disconnect each connected AI model directly inside Settings.'
+            'AI MCP Connector: Connect Claude, ChatGPT, or Gemini to ask which task is currently running, start/edit/reopen tasks, complete or reopen routines, track goals and exam countdowns, and log your daily mood by voice or chat.'
           ]
         },
         {
@@ -15597,7 +15623,8 @@ service cloud.firestore {
           items: [
             'Build daily Morning, Afternoon, and Evening routines with individual streaks and flexible skip/delete choices.',
             'Track your nightly sleep duration against your sleep goal with bedtime reminders.',
-            'Pin important exam or milestone dates in the Countdown card with upcoming-first arrow navigation, and refresh the Motivational Quotes card anytime.',
+            'Pin important exam or milestone dates in the Countdown card with upcoming-first arrow navigation, and refresh the Motivational Quotes card (including David Goggins quotes) anytime.',
+            'Daily Momentum Combo: Earn a 1.5x or 2x Combo badge in the header when you combine Tasks, Routines, and 15+ min Focus on the same day, plus an Evening Streak Rescue reminder on the Daily Progress widget after 8 PM.',
             'Google Account Avatar: When signed in with Gmail / Google Drive Sync, your profile photo appears in the top bar next to Settings for 1-tap account & backup access.',
             'Live App Updates (Settings): Check for and install the latest DayPulse UI & feature updates directly from GitHub Pages without rebuilding an APK, with 1-tap Reset to Built-in fallback.',
             'Redmi, Samsung & Android Optimizer (Settings): 1-tap Unrestricted Battery, Autostart, MIUI Background Pop-up, and Samsung Never Sleeping Apps shortcuts, plus Smooth Performance Mode for fast scrolling on budget phones.'
@@ -16910,8 +16937,8 @@ service cloud.firestore {
 
       // ==================== LIVE WEB UPDATER (ZERO-BUILD OTA) ====================
       (function initLiveWebUpdater() {
-        const DAYPULSE_WEB_VERSION = '2.67.10';
-        const DAYPULSE_WEB_BUILD = 277;
+        const DAYPULSE_WEB_VERSION = '2.68.1';
+        const DAYPULSE_WEB_BUILD = 279;
         const AUTO_CHECK_KEY = 'daypulse_ota_auto_check';
 
         const versionBadgeEl = document.getElementById('settingsVersionBadge');
@@ -17840,7 +17867,8 @@ service cloud.firestore {
               const latest = loadCfg();
               latest.connectedAis = Array.isArray(data.connectedAis) ? data.connectedAis : (latest.connectedAis || []).filter(x => x.connId !== ai.connId);
               saveCfg(latest);
-              renderCreds();
+              window._dpRefreshMcpUi = renderCreds;
+        renderCreds();
               setStatus('Disconnected ' + (ai.name || 'AI') + '.', 'ok');
               showToast('Disconnected ' + (ai.name || 'AI'));
             } catch (e) {
@@ -17970,15 +17998,48 @@ service cloud.firestore {
                   subjectId: matchedSub ? matchedSub.id : '',
                   subject: matchedSub ? matchedSub.name : String(op.task.subject || 'General'),
                   priority: op.task.priority || 'medium',
+                  notes: String(op.task.notes || ''),
+                  starred: !!op.task.starred,
+                  inProgress: !!op.task.inProgress,
                   completed: false,
                   listId: targetListId,
                   subtasks: []
                 });
                 applied++;
               }
+            } else if (op.type === 'set_active_task') {
+              const tasksArr = state.tasks || [];
+              if (op.clear) {
+                tasksArr.forEach(x => { if (x.inProgress) { x.inProgress = false; applied++; } });
+              } else {
+                const target = tasksArr.find(x => x.id === op.id || (op.title && (x.title || '').toLowerCase() === String(op.title).toLowerCase()));
+                if (target) {
+                  tasksArr.forEach(x => { x.inProgress = (x.id === target.id); });
+                  applied++;
+                }
+              }
+            } else if (op.type === 'update_task' && op.patch && typeof op.patch === 'object') {
+              const t = (state.tasks || []).find(x => x.id === op.id || (op.title && (x.title || '').toLowerCase() === String(op.title).toLowerCase()));
+              if (t) {
+                if (typeof op.patch.title === 'string' && op.patch.title.trim()) t.title = op.patch.title.trim();
+                if (typeof op.patch.dueDate === 'string') t.dueDate = op.patch.dueDate;
+                if (typeof op.patch.dueTime === 'string') t.dueTime = op.patch.dueTime;
+                if (typeof op.patch.notes === 'string') t.notes = op.patch.notes;
+                if (typeof op.patch.priority === 'string') t.priority = op.patch.priority;
+                if (typeof op.patch.starred === 'boolean') t.starred = op.patch.starred;
+                if (typeof op.patch.subject === 'string') {
+                  const subMatch = (state.subjects || []).find(s => (s.name || '').toLowerCase() === op.patch.subject.trim().toLowerCase());
+                  t.subjectId = subMatch ? subMatch.id : '';
+                  t.subject = subMatch ? subMatch.name : op.patch.subject.trim();
+                }
+                applied++;
+              }
             } else if (op.type === 'complete_task') {
               const t = (state.tasks || []).find(x => x.id === op.id || (op.title && (x.title || '').toLowerCase() === String(op.title).toLowerCase()));
-              if (t && !t.completed) { t.completed = true; t.completedAt = todayIso; applied++; }
+              if (t && !t.completed) { t.completed = true; t.completedAt = todayIso; t.inProgress = false; applied++; }
+            } else if (op.type === 'uncomplete_task') {
+              const t = (state.tasks || []).find(x => x.id === op.id || (op.title && (x.title || '').toLowerCase() === String(op.title).toLowerCase()));
+              if (t && t.completed) { t.completed = false; delete t.completedAt; applied++; }
             } else if (op.type === 'remove_task') {
               const before = (state.tasks || []).length;
               state.tasks = (state.tasks || []).filter(x => x.id !== op.id && (!op.title || (x.title || '').toLowerCase() !== String(op.title).toLowerCase()));
@@ -17993,10 +18054,32 @@ service cloud.firestore {
                 });
                 applied++;
               }
+            } else if (op.type === 'complete_routine') {
+              const r = (state.routines || []).find(x => x.id === op.id || (op.title && (x.title || '').toLowerCase() === String(op.title).toLowerCase()));
+              if (r) {
+                if (!Array.isArray(r.completedDates)) r.completedDates = [];
+                if (!r.completedDates.includes(todayIso)) { r.completedDates.push(todayIso); applied++; }
+              }
+            } else if (op.type === 'uncomplete_routine') {
+              const r = (state.routines || []).find(x => x.id === op.id || (op.title && (x.title || '').toLowerCase() === String(op.title).toLowerCase()));
+              if (r && Array.isArray(r.completedDates) && r.completedDates.includes(todayIso)) {
+                r.completedDates = r.completedDates.filter(d => d !== todayIso);
+                applied++;
+              }
             } else if (op.type === 'remove_routine') {
               const before = (state.routines || []).length;
               state.routines = (state.routines || []).filter(r => r.id !== op.id && (!op.title || (r.title || '').toLowerCase() !== String(op.title).toLowerCase()));
               if (state.routines.length !== before) applied++;
+            } else if (op.type === 'update_goal') {
+              const g = (state.goals || []).find(x => x.id === op.id || (op.title && (x.title || '').toLowerCase() === String(op.title).toLowerCase()));
+              if (g && Number.isFinite(Number(op.current))) {
+                g.current = Math.max(0, Number(op.current));
+                applied++;
+              }
+            } else if (op.type === 'log_mood' && typeof op.mood === 'string' && op.mood.trim()) {
+              if (!state.moodLogs || typeof state.moodLogs !== 'object') state.moodLogs = {};
+              state.moodLogs[todayIso] = { mood: op.mood.trim(), ts: Date.now() };
+              applied++;
             }
             ackIds.push(op.opId);
           }
@@ -18049,25 +18132,72 @@ service cloud.firestore {
             const getRes = await fetch(syncUrl, { method: 'GET', cache: 'no-store', headers: getHdrs });
             const pull = await safeJsonResponse(getRes, syncUrl);
             if (!getRes.ok || !pull.ok) throw new Error(pull.error || ('HTTP ' + getRes.status));
-            const { applied, ackIds } = applyPendingOps(pull.pendingOps || []);
+            let applied = 0, ackIds = [];
+            window._dpMcpApplyingRemote = true;
+            try {
+              const resOps = applyPendingOps(pull.pendingOps || []);
+              applied = resOps.applied;
+              ackIds = resOps.ackIds;
+            } finally {
+              window._dpMcpApplyingRemote = false;
+            }
             const todayIso = (typeof TODAY_ISO !== 'undefined' ? TODAY_ISO : new Date().toISOString().slice(0, 10));
-            const streakNow = typeof computeStreak === 'function' ? (computeStreak().current || 0) : 0;
+            const streakNow = typeof computeLiveStreak === 'function' ? (computeLiveStreak() || 0) : Number(state.streakDays || 0);
             const focusNow = typeof focusMinutesOn === 'function' ? Math.round(focusMinutesOn(todayIso) || 0) : 0;
             const pointsNow = (state.scoreLog || []).reduce((sum, e) => sum + (Number(e && e.points) || 0), 0);
+            const af = state.activeFocus || {};
+            const afRunning = !!(af.endsAt && Number(af.endsAt) > Date.now());
+            const afPaused = !afRunning && Number(af.remainingMs || 0) > 0 && Number(af.remainingMs || 0) < Number(af.durationMs || 0);
+            const afSub = (typeof getSubjectById === 'function' && af.subjectId) ? getSubjectById(af.subjectId) : null;
+            const afRemMs = afRunning ? Math.max(0, Number(af.endsAt) - Date.now()) : Math.max(0, Number(af.remainingMs || 0));
+            const activeFocusSnap = {
+              status: afRunning ? 'running' : (afPaused ? 'paused' : 'idle'),
+              taskId: af.taskId || '',
+              title: af.title || '',
+              subject: (afSub && afSub.name) || '',
+              mode: af.mode || 'focus',
+              remainingMins: Math.ceil(afRemMs / 60000)
+            };
+            const curMonth = todayIso.slice(0, 7);
+            const goalsSnap = (state.goals || []).filter(g => !g.archived && (!g.month || g.month === curMonth)).slice(0, 60).map(g => ({
+              id: g.id,
+              title: g.title || '',
+              category: g.category || 'study',
+              unit: g.unit || '',
+              target: Number(g.target) || 0,
+              current: Number(g.current) || 0,
+              month: g.month || curMonth,
+              achieved: Number(g.target) > 0 && Number(g.current) >= Number(g.target)
+            }));
+            const todayMs = new Date(todayIso + 'T00:00:00').getTime();
+            const countdownsSnap = (state.countdowns || []).filter(cd => cd && cd.title && cd.date).slice(0, 30).map(cd => {
+              const dMs = new Date(String(cd.date) + 'T00:00:00').getTime();
+              const daysLeft = Number.isFinite(dMs) && Number.isFinite(todayMs) ? Math.round((dMs - todayMs) / 86400000) : null;
+              return { id: cd.id, title: String(cd.title), date: String(cd.date), daysLeft };
+            });
+            const todayMoodEntry = (state.moodLogs && state.moodLogs[todayIso]) || null;
+            const todayMoodStr = typeof todayMoodEntry === 'string' ? todayMoodEntry : String((todayMoodEntry && todayMoodEntry.mood) || '');
             const snapshot = {
               todayIso, ackOpIds: ackIds,
-              tasks: (state.tasks || []).slice(0, 200).map(t => {
+              activeFocus: activeFocusSnap,
+              dailyStudyGoalMins: Number(state.dailyStudyGoalMins || 180),
+              todayMood: todayMoodStr,
+              tasks: (typeof visibleTasks === 'function' ? visibleTasks() : (state.tasks || []).filter(t => !t.archived)).slice(0, 200).map(t => {
                 const subObj = (typeof getSubjectById === 'function' && t.subjectId) ? getSubjectById(t.subjectId) : null;
                 return {
-                  id: t.id, title: t.title, dueDate: t.dueDate || '', dueTime: t.dueTime || '',
+                  id: t.id, title: t.title, notes: t.notes || '', dueDate: t.dueDate || '', dueTime: t.dueTime || '',
                   subject: (subObj && subObj.name) || t.subject || 'General',
-                  priority: t.priority || 'medium', completed: !!t.completed
+                  priority: t.priority || 'medium', starred: !!t.starred,
+                  inProgress: !t.completed && (!!t.inProgress || (afRunning && af.taskId === t.id)),
+                  completed: !!t.completed
                 };
               }),
-              routines: (state.routines || []).slice(0, 80).map(r => ({
-                id: r.id, title: r.title, period: r.period || 'morning', time: r.time || '',
+              routines: (typeof visibleRoutines === 'function' ? visibleRoutines() : (state.routines || []).filter(r => !r.archived)).slice(0, 80).map(r => ({
+                id: r.id, title: r.title, period: r.period || r.slot || 'morning', time: r.time || '',
                 doneToday: Array.isArray(r.completedDates) && r.completedDates.includes(todayIso)
               })),
+              goals: goalsSnap,
+              countdowns: countdownsSnap,
               stats: {
                 streak: Number(streakNow) || 0,
                 focusMinutesToday: Number(focusNow) || 0,
@@ -18145,6 +18275,19 @@ service cloud.firestore {
             doRevoke();
           }
         });
+
+        let mcpAutoSyncDebounce = null;
+        let mcpSyncRunning = false;
+        window._dpScheduleMcpSync = () => {
+          const c = loadCfg();
+          if (c.autoSync === false || !c.url || !c.syncToken || navigator.onLine === false) return;
+          clearTimeout(mcpAutoSyncDebounce);
+          mcpAutoSyncDebounce = setTimeout(async () => {
+            if (mcpSyncRunning) return;
+            mcpSyncRunning = true;
+            try { await runMcpSync(true); } finally { mcpSyncRunning = false; }
+          }, 2500);
+        };
 
         setTimeout(() => {
           const c = loadCfg();
