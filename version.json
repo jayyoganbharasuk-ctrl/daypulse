@@ -1,6 +1,6 @@
 {
-  "webVersion": "2.68.1",
-  "webBuild": 279,
+  "webVersion": "2.68.2",
+  "webBuild": 280,
   "minNativeVersionCode": 76,
-  "notes": "Seamless AI voice/chat actions: active focus tracking, edit/reopen tasks, complete/reopen routines, goals progress, exam countdowns, and daily mood logging."
+  "notes": "Remote Focus Timer control from connected AI models: start, pause, and stop the Focus Timer countdown by voice or chat."
 }

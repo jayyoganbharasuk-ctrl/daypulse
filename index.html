@@ -15569,7 +15569,7 @@ service cloud.firestore {
       })();
 
       // ==================== APP GUIDE NOTES (Normal features only — no security features) ====================
-      const APP_GUIDE_VERSION = 'v2.68.1';
+      const APP_GUIDE_VERSION = 'v2.68.2';
       const APP_GUIDE_NOTES = [
         {
           id: 'tasks',
@@ -15581,7 +15581,7 @@ service cloud.firestore {
             'Use the full-width Search bar and Sort dropdown on the Tasks tab (search across task name, notes, subject, list, subtasks, priority, or date; 9 sort modes).',
             'Long-press the bottom Tasks tab to open Easy Task, Moderate Task, or Hard Tasks in a dedicated subject-wise popup modal with 1-tap Complete & Focus actions.',
             'Use Task Bundles, Weekend Rollover, the AI Task Planner (sparkles icon), and the 2-min Pre-Task Alarm to stay ahead of deadlines.',
-            'AI MCP Connector: Connect Claude, ChatGPT, or Gemini to ask which task is currently running, start/edit/reopen tasks, complete or reopen routines, track goals and exam countdowns, and log your daily mood by voice or chat.'
+            'AI MCP Connector: Connect Claude, ChatGPT, or Gemini to start/pause/stop the Focus Timer, ask which task is running, edit/reopen tasks, complete or reopen routines, track goals and exam countdowns, and log your daily mood by voice or chat.'
           ]
         },
         {
@@ -16937,8 +16937,8 @@ service cloud.firestore {
 
       // ==================== LIVE WEB UPDATER (ZERO-BUILD OTA) ====================
       (function initLiveWebUpdater() {
-        const DAYPULSE_WEB_VERSION = '2.68.1';
-        const DAYPULSE_WEB_BUILD = 279;
+        const DAYPULSE_WEB_VERSION = '2.68.2';
+        const DAYPULSE_WEB_BUILD = 280;
         const AUTO_CHECK_KEY = 'daypulse_ota_auto_check';
 
         const versionBadgeEl = document.getElementById('settingsVersionBadge');
@@ -18005,6 +18005,58 @@ service cloud.firestore {
                   listId: targetListId,
                   subtasks: []
                 });
+                applied++;
+              }
+            } else if (op.type === 'start_focus_timer') {
+              const mins = Math.max(1, Math.min(180, Math.round(Number(op.minutes) || 25)));
+              const mode = op.mode === 'break' ? 'break' : 'focus';
+              const durMs = mins * 60000;
+              const startedAt = Number(op.startedAt) || Date.now();
+              const elapsedSinceOp = Math.max(0, Date.now() - startedAt);
+              const remMs = elapsedSinceOp < durMs ? (durMs - elapsedSinceOp) : durMs;
+              const tasksArr = state.tasks || [];
+              const target = op.taskId ? tasksArr.find(x => x.id === op.taskId) : (op.title ? tasksArr.find(x => (x.title || '').toLowerCase() === String(op.title).toLowerCase()) : null);
+              if (target) tasksArr.forEach(x => { x.inProgress = (x.id === target.id); });
+              const subObj = target && target.subjectId ? target.subjectId : (typeof detectSubjectId === 'function' ? detectSubjectId(String(op.title || '')) : '');
+              state.activeFocus = {
+                taskId: target ? target.id : '',
+                title: target ? target.title : String(op.title || (mode === 'break' ? 'Break' : 'Free focus session')),
+                subjectId: subObj || '',
+                mode,
+                durationMs: durMs,
+                remainingMs: remMs,
+                endsAt: Date.now() + remMs,
+                nextCheckAtElapsedMs: mode === 'focus' && typeof computeNextFocusCheckMs === 'function' ? computeNextFocusCheckMs(durMs, 0) : undefined
+              };
+              if (typeof acquireFocusWakeLock === 'function') acquireFocusWakeLock();
+              if (typeof syncNativeFocusCheckIn === 'function') syncNativeFocusCheckIn(state.activeFocus);
+              if (mode === 'focus' && state.autoBlockWithFocus !== false && !state.appBlockerEnabled) {
+                state.appBlockerEnabled = true;
+                state._autoBlockedByFocus = true;
+                if (typeof syncNativeAppBlocker === 'function') syncNativeAppBlocker(true);
+              }
+              if (typeof window.dpEmitAutomationEvent === 'function') window.dpEmitAutomationEvent('FOCUS_START', state.activeFocus);
+              if (typeof renderFocusUi === 'function') renderFocusUi();
+              if (typeof showToast === 'function') showToast('Started ' + mins + 'm ' + mode + ': ' + state.activeFocus.title);
+              applied++;
+            } else if (op.type === 'pause_focus_timer') {
+              const af = state.activeFocus;
+              if (af && af.endsAt) {
+                af.remainingMs = Math.max(0, af.endsAt - Date.now());
+                af.endsAt = null;
+                if (typeof clearFocusCheckPopup === 'function') clearFocusCheckPopup();
+                if (typeof releaseFocusWakeLock === 'function') releaseFocusWakeLock();
+                if (typeof window.dpEmitAutomationEvent === 'function') window.dpEmitAutomationEvent('FOCUS_PAUSE', af);
+                if (typeof renderFocusUi === 'function') renderFocusUi();
+                if (typeof showToast === 'function') showToast('Focus Timer paused');
+                applied++;
+              }
+            } else if (op.type === 'stop_focus_timer') {
+              if (typeof focusStopAndSave === 'function') {
+                focusStopAndSave();
+                applied++;
+              } else if (state.activeFocus) {
+                state.activeFocus = null;
                 applied++;
               }
             } else if (op.type === 'set_active_task') {
