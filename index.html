@@ -2285,10 +2285,16 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-              <input id="mcpAutoSyncCheckbox" type="checkbox" class="w-4 h-4 rounded accent-emerald-600" checked />
-              <span>Auto-sync on open</span>
-            </label>
+            <div class="flex flex-col gap-1.5">
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                <input id="mcpAutoSyncCheckbox" type="checkbox" class="w-4 h-4 rounded accent-emerald-600" checked />
+                <span>Auto-sync on open</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+                <input id="mcpAutoOpenFocusCheckbox" type="checkbox" class="w-4 h-4 rounded accent-indigo-600" checked />
+                <span>Auto-open DayPulse on AI Focus Timer changes</span>
+              </label>
+            </div>
             <p id="mcpStatusMsg" class="text-[11px] text-slate-500 dark:text-slate-400">Paste your Cloudflare Worker URL and tap Create My Secure Account.</p>
           </div>
 
@@ -2570,14 +2576,18 @@
             </select>
           </div>
         </div>
+        <div>
+          <label for="taskDateInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Due date</label>
+          <input id="taskDateInput" type="date" class="w-full px-3 py-2.5 rounded-xl text-sm bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant focus:outline-none focus:ring-2 focus:ring-m3-primary/50" />
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label for="taskDateInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Due date</label>
-            <input id="taskDateInput" type="date" class="w-full px-3 py-2.5 rounded-xl text-sm bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant focus:outline-none focus:ring-2 focus:ring-m3-primary/50" />
+            <label for="taskTimeInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Start time (optional)</label>
+            <input id="taskTimeInput" type="time" class="w-full px-3 py-2.5 rounded-xl text-sm bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant focus:outline-none focus:ring-2 focus:ring-m3-primary/50" />
           </div>
           <div>
-            <label for="taskTimeInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Time (optional)</label>
-            <input id="taskTimeInput" type="time" class="w-full px-3 py-2.5 rounded-xl text-sm bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant focus:outline-none focus:ring-2 focus:ring-m3-primary/50" />
+            <label for="taskEndTimeInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">End time (optional)</label>
+            <input id="taskEndTimeInput" type="time" class="w-full px-3 py-2.5 rounded-xl text-sm bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant focus:outline-none focus:ring-2 focus:ring-m3-primary/50" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3 items-center">
@@ -4728,7 +4738,7 @@
                 <div class="flex items-center gap-1.5 text-[10px] text-slate-500 dark:text-slate-400">
                   <span class="w-1.5 h-1.5 rounded-full ${prioDot[t.priority] || prioDot.medium}"></span>
                   ${sub ? `<span style="color:${escapeHtml(sub.color)}" class="font-semibold">${escapeHtml(sub.name)}</span>` : ''}
-                  ${t.dueTime ? `<span>${escapeHtml(t.dueTime)}</span>` : ''}
+                  ${(t.dueTime || t.endTime) ? `<span>${escapeHtml(t.dueTime && t.endTime ? (t.dueTime + ' – ' + t.endTime) : (t.dueTime || ('Until ' + t.endTime)))}</span>` : ''}
                   ${t.repeat && t.repeat !== 'none' ? '<i data-lucide="repeat" class="w-2.5 h-2.5"></i>' : ''}
                 </div>
               </button>
@@ -5809,18 +5819,22 @@
             };
             const timedToday = active
               .filter(t => (!t.dueDate || t.dueDate === TODAY_ISO) && t.dueTime)
-              .map(t => ({ task: t, min: toMin(t.dueTime) }))
+              .map(t => ({ task: t, min: toMin(t.dueTime), endMin: toMin(t.endTime) }))
               .filter(x => x.min >= 0)
               .sort((a, b) => a.min - b.min);
             if (timedToday.length > 0) {
-              // Latest task whose start time has arrived (active right now)
+              // Prefer a task whose [start, end) window covers right now
+              const inWindow = timedToday.find(e => e.min <= nowMin && e.endMin > e.min && nowMin < e.endMin);
+              if (inWindow) return inWindow.task.id;
+              // Otherwise latest task whose start time has arrived and hasn't ended
               let current = null;
               for (const entry of timedToday) {
-                if (entry.min <= nowMin) current = entry;
+                if (entry.min <= nowMin && !(entry.endMin > entry.min && nowMin >= entry.endMin)) current = entry;
               }
               if (current) return current.task.id;
-              // Otherwise the very next upcoming timed task today
-              return timedToday[0].task.id;
+              // Otherwise the next upcoming timed task today
+              const upcoming = timedToday.find(e => e.min > nowMin);
+              return (upcoming || timedToday[0]).task.id;
             }
             const firstToday = active.find(t => !t.dueDate || t.dueDate === TODAY_ISO);
             return firstToday ? firstToday.id : null;
@@ -5891,7 +5905,7 @@
                       ${task.dueDate ? `
                         <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${isOverdue ? 'bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300' : 'bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant text-slate-600 dark:text-slate-300'}">
                           <i data-lucide="calendar" class="w-3 h-3"></i>
-                          <span>${escapeHtml(formatDueDate(task.dueDate))}${task.dueTime ? ' · ' + escapeHtml(task.dueTime) : ''}</span>
+                          <span>${escapeHtml(formatDueDate(task.dueDate))}${(task.dueTime && task.endTime) ? (' · ' + escapeHtml(task.dueTime + ' – ' + task.endTime)) : (task.dueTime ? ' · ' + escapeHtml(task.dueTime) : (task.endTime ? ' · Until ' + escapeHtml(task.endTime) : ''))}</span>
                         </span>
                       ` : ''}
                       <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-m3-surfaceVariant dark:bg-m3-darkSurfaceVariant text-slate-600 dark:text-slate-300">
@@ -6879,7 +6893,7 @@
               <div class="text-xs sm:text-sm font-semibold break-words ${isCompleted ? 'line-through text-slate-500 dark:text-slate-400' : 'text-slate-800 dark:text-slate-100'}">${escapeHtml(t.title || 'Untitled task')}</div>
               <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[10px] text-slate-500 dark:text-slate-400">
                 ${sub ? `<span class="inline-flex items-center gap-1 font-semibold" style="color:${escapeHtml(sub.color)}"><span class="w-1.5 h-1.5 rounded-full" style="background:${escapeHtml(sub.color)}"></span>${escapeHtml(sub.name)}</span>` : ''}
-                ${t.dueTime ? `<span class="inline-flex items-center gap-0.5"><i data-lucide="clock" class="w-3 h-3"></i>${escapeHtml(t.dueTime)}</span>` : ''}
+                ${(t.dueTime || t.endTime) ? `<span class="inline-flex items-center gap-0.5"><i data-lucide="clock" class="w-3 h-3"></i>${escapeHtml(t.dueTime && t.endTime ? (t.dueTime + ' – ' + t.endTime) : (t.dueTime || ('Until ' + t.endTime)))}</span>` : ''}
                 ${diffBadge}
               </div>
             </div>
@@ -7553,6 +7567,8 @@
           document.getElementById('taskPrioritySelect').value = task.priority || 'medium';
           document.getElementById('taskDateInput').value = task.dueDate || '';
           document.getElementById('taskTimeInput').value = task.dueTime || '';
+          const endTimeEl = document.getElementById('taskEndTimeInput');
+          if (endTimeEl) endTimeEl.value = task.endTime || '';
           document.getElementById('taskRepeatSelect').value = task.repeat || 'none';
           document.getElementById('taskStarredInput').checked = !!task.starred;
           document.getElementById('taskWeekendInput').checked = isWeekendTask(task);
@@ -8575,6 +8591,7 @@
           priority: document.getElementById('taskPrioritySelect').value,
           dueDate: document.getElementById('taskDateInput').value,
           dueTime: document.getElementById('taskTimeInput').value,
+          endTime: (document.getElementById('taskEndTimeInput') ? document.getElementById('taskEndTimeInput').value : ''),
           repeat: document.getElementById('taskRepeatSelect').value,
           starred: document.getElementById('taskStarredInput').checked,
           isWeekend: document.getElementById('taskWeekendInput').checked,
@@ -10458,6 +10475,14 @@
               startFn.call(plugin, { endsAt: af.endsAt, title: nativeTitle }).catch(() => {});
               if (af.mode !== 'ready' && state.focusDndEnabled && typeof plugin.setDoNotDisturb === 'function') {
                 plugin.setDoNotDisturb({ enabled: true }).catch(() => {});
+              }
+            }
+          } else if (af && !af.endsAt && af.remainingMs > 0 && af.remainingMs < af.durationMs) {
+            // Focus timer is PAUSED (not stopped) — keep service paused instead of sending ACTION_STOP
+            if (window._dpNativeFocusEndsAt && window._dpNativeFocusEndsAt !== 'paused') {
+              window._dpNativeFocusEndsAt = 'paused';
+              if (typeof plugin.pauseFocusSession === 'function') {
+                plugin.pauseFocusSession({ remainingMs: af.remainingMs }).catch(() => {});
               }
             }
           } else if (typeof stopFn === 'function') {
@@ -15569,7 +15594,7 @@ service cloud.firestore {
       })();
 
       // ==================== APP GUIDE NOTES (Normal features only — no security features) ====================
-      const APP_GUIDE_VERSION = 'v2.68.3';
+      const APP_GUIDE_VERSION = 'v2.69.3';
       const APP_GUIDE_NOTES = [
         {
           id: 'tasks',
@@ -15577,7 +15602,7 @@ service cloud.firestore {
           icon: 'check-square',
           accent: 'text-blue-600 dark:text-blue-400 bg-blue-100/80 dark:bg-blue-950/60',
           items: [
-            'Create tasks with due dates, due times, subjects, subtasks, repeat rules, and difficulty/priority points.',
+            'Create tasks with due dates, start and end times, subjects, subtasks, repeat rules, and difficulty/priority points.',
             'Use the full-width Search bar and Sort dropdown on the Tasks tab (search across task name, notes, subject, list, subtasks, priority, or date; 9 sort modes).',
             'Long-press the bottom Tasks tab to open Easy Task, Moderate Task, or Hard Tasks in a dedicated subject-wise popup modal with 1-tap Complete & Focus actions.',
             'Use Task Bundles, Weekend Rollover, the AI Task Planner (sparkles icon), and the 2-min Pre-Task Alarm to stay ahead of deadlines.',
@@ -16937,8 +16962,8 @@ service cloud.firestore {
 
       // ==================== LIVE WEB UPDATER (ZERO-BUILD OTA) ====================
       (function initLiveWebUpdater() {
-        const DAYPULSE_WEB_VERSION = '2.68.3';
-        const DAYPULSE_WEB_BUILD = 281;
+        const DAYPULSE_WEB_VERSION = '2.69.3';
+        const DAYPULSE_WEB_BUILD = 285;
         const AUTO_CHECK_KEY = 'daypulse_ota_auto_check';
 
         const versionBadgeEl = document.getElementById('settingsVersionBadge');
@@ -17699,6 +17724,7 @@ service cloud.firestore {
         const copyBtn = document.getElementById('mcpCopyUrlBtn');
         const revokeBtn = document.getElementById('mcpRevokeAllBtn');
         const autoCb = document.getElementById('mcpAutoSyncCheckbox');
+        const autoOpenFocusCb = document.getElementById('mcpAutoOpenFocusCheckbox');
         const badgeEl = document.getElementById('mcpStatusBadge');
         const msgEl = document.getElementById('mcpStatusMsg');
         const connectedBox = document.getElementById('mcpConnectedAisBox');
@@ -17717,8 +17743,24 @@ service cloud.firestore {
             return parsed;
           } catch (_) { return { url: DEFAULT_MCP_URL, userId: '', pin: '', syncToken: '', autoSync: true }; }
         }
+        function pushMcpConfigToNative(cfg) {
+          try {
+            const cap = window.Capacitor;
+            const plugin = cap && cap.Plugins && cap.Plugins.AppBlocker;
+            if (plugin && typeof plugin.saveMcpSyncConfig === 'function') {
+              plugin.saveMcpSyncConfig({
+                url: cleanBaseUrl((cfg && cfg.url) || ''),
+                syncToken: String((cfg && cfg.syncToken) || ''),
+                appKey: MCP_APP_KEY,
+                autoSync: !cfg || cfg.autoSync !== false,
+                autoOpenFocus: !cfg || cfg.autoOpenFocus !== false
+              }).catch(() => {});
+            }
+          } catch (_) {}
+        }
         function saveCfg(cfg) {
           try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); } catch (_) {}
+          pushMcpConfigToNative(cfg);
         }
         function cleanBaseUrl(u) {
           let s = String(u || '').trim().replace(/\s+/g, '');
@@ -17989,23 +18031,41 @@ service cloud.firestore {
                 const targetListId = (state.activeListId && state.activeListId !== 'all-lists' && state.activeListId !== 'all') ? state.activeListId : defaultListId;
                 const reqSubName = String(op.task.subject || '').trim().toLowerCase();
                 const matchedSub = reqSubName ? (state.subjects || []).find(s => (s.name || '').toLowerCase() === reqSubName) : null;
+                const aiWantLock = !!op.task.priorityLock;
+                let finalListId = targetListId;
+                if (aiWantLock) {
+                  if (typeof ensurePriorityList === 'function') ensurePriorityList();
+                  finalListId = typeof PRIORITY_LIST_ID !== 'undefined' ? PRIORITY_LIST_ID : 'list-priority';
+                }
+                const aiPri = ['zero', 'low', 'medium', 'high'].includes(String(op.task.priority || '').toLowerCase())
+                  ? String(op.task.priority).toLowerCase()
+                  : 'zero';
+                const aiSubtasks = Array.isArray(op.task.subtasks)
+                  ? op.task.subtasks.map(s => {
+                      const stTitle = typeof s === 'string' ? s.trim() : String((s && s.title) || '').trim();
+                      if (!stTitle) return null;
+                      return { id: (typeof uid === 'function' ? uid('st') : ('st-' + Math.random().toString(36).slice(2, 8))), title: stTitle, done: !!(s && s.done) };
+                    }).filter(Boolean)
+                  : [];
                 state.tasks.unshift({
                   id: op.task.id,
                   title: String(op.task.title),
                   notes: String(op.task.notes || ''),
                   dueDate: String(op.task.dueDate || todayIso),
                   dueTime: String(op.task.dueTime || ''),
+                  endTime: String(op.task.endTime || ''),
                   subjectId: matchedSub ? matchedSub.id : (typeof detectSubjectId === 'function' ? detectSubjectId(String(op.task.title)) : ''),
                   subject: matchedSub ? matchedSub.name : String(op.task.subject || 'General'),
-                  priority: op.task.priority || 'medium',
+                  priority: aiPri,
+                  priorityLock: aiWantLock,
                   starred: !!op.task.starred,
                   inProgress: !!op.task.inProgress,
                   isWeekend: false,
                   repeat: 'none',
                   completed: false,
                   completedAt: null,
-                  listId: targetListId,
-                  subtasks: []
+                  listId: finalListId,
+                  subtasks: aiSubtasks
                 });
                 applied++;
               }
@@ -18038,6 +18098,8 @@ service cloud.firestore {
                 if (typeof syncNativeAppBlocker === 'function') syncNativeAppBlocker(true);
               }
               if (typeof window.dpEmitAutomationEvent === 'function') window.dpEmitAutomationEvent('FOCUS_START', state.activeFocus);
+              state.activeTab = 'focus';
+              if (typeof renderNavigation === 'function') renderNavigation();
               if (typeof renderFocusUi === 'function') renderFocusUi();
               if (typeof showToast === 'function') showToast('Started ' + mins + 'm ' + mode + ': ' + state.activeFocus.title);
               applied++;
@@ -18049,6 +18111,8 @@ service cloud.firestore {
                 if (typeof clearFocusCheckPopup === 'function') clearFocusCheckPopup();
                 if (typeof releaseFocusWakeLock === 'function') releaseFocusWakeLock();
                 if (typeof window.dpEmitAutomationEvent === 'function') window.dpEmitAutomationEvent('FOCUS_PAUSE', af);
+                state.activeTab = 'focus';
+                if (typeof renderNavigation === 'function') renderNavigation();
                 if (typeof renderFocusUi === 'function') renderFocusUi();
                 if (typeof showToast === 'function') showToast('Focus Timer paused');
                 applied++;
@@ -18061,6 +18125,9 @@ service cloud.firestore {
                 state.activeFocus = null;
                 applied++;
               }
+              state.activeTab = 'focus';
+              if (typeof renderNavigation === 'function') renderNavigation();
+              if (typeof renderFocusUi === 'function') renderFocusUi();
             } else if (op.type === 'set_active_task') {
               const tasksArr = state.tasks || [];
               if (op.clear || !op.id) {
@@ -18078,8 +18145,30 @@ service cloud.firestore {
                 if (typeof op.patch.title === 'string' && op.patch.title.trim()) t.title = op.patch.title.trim();
                 if (typeof op.patch.dueDate === 'string') t.dueDate = op.patch.dueDate;
                 if (typeof op.patch.dueTime === 'string') t.dueTime = op.patch.dueTime;
+                if (typeof op.patch.endTime === 'string') t.endTime = op.patch.endTime;
                 if (typeof op.patch.notes === 'string') t.notes = op.patch.notes;
-                if (typeof op.patch.priority === 'string') t.priority = op.patch.priority;
+                if (typeof op.patch.priority === 'string' && ['zero', 'low', 'medium', 'high'].includes(op.patch.priority)) t.priority = op.patch.priority;
+                if (typeof op.patch.priorityLock === 'boolean') {
+                  t.priorityLock = op.patch.priorityLock;
+                  if (op.patch.priorityLock) {
+                    if (typeof ensurePriorityList === 'function') ensurePriorityList();
+                    t.listId = typeof PRIORITY_LIST_ID !== 'undefined' ? PRIORITY_LIST_ID : 'list-priority';
+                  }
+                }
+                if (Array.isArray(op.patch.subtasks)) {
+                  t.subtasks = op.patch.subtasks.map(s => {
+                    const stTitle = typeof s === 'string' ? s.trim() : String((s && s.title) || '').trim();
+                    if (!stTitle) return null;
+                    return { id: (typeof uid === 'function' ? uid('st') : ('st-' + Math.random().toString(36).slice(2, 8))), title: stTitle, done: !!(s && s.done) };
+                  }).filter(Boolean);
+                }
+                if (Array.isArray(op.patch.addSubtasks) && op.patch.addSubtasks.length > 0) {
+                  if (!Array.isArray(t.subtasks)) t.subtasks = [];
+                  op.patch.addSubtasks.forEach(s => {
+                    const stTitle = typeof s === 'string' ? s.trim() : String((s && s.title) || '').trim();
+                    if (stTitle) t.subtasks.push({ id: (typeof uid === 'function' ? uid('st') : ('st-' + Math.random().toString(36).slice(2, 8))), title: stTitle, done: !!(s && s.done) });
+                  });
+                }
                 if (typeof op.patch.starred === 'boolean') t.starred = op.patch.starred;
                 if (typeof op.patch.subject === 'string') {
                   const subMatch = (state.subjects || []).find(s => (s.name || '').toLowerCase() === op.patch.subject.trim().toLowerCase());
@@ -18231,6 +18320,52 @@ service cloud.firestore {
             });
             const todayMoodEntry = (state.moodLogs && state.moodLogs[todayIso]) || null;
             const todayMoodStr = typeof todayMoodEntry === 'string' ? todayMoodEntry : String((todayMoodEntry && todayMoodEntry.mood) || '');
+            if (!state.mcpDailyHistory || typeof state.mcpDailyHistory !== 'object') state.mcpDailyHistory = {};
+            const allTasksVis = (typeof visibleTasks === 'function' ? visibleTasks() : (state.tasks || []).filter(t => !t.archived));
+            const allRoutinesVis = (typeof visibleRoutines === 'function' ? visibleRoutines() : (state.routines || []).filter(r => !r.archived));
+            const allGoalsVis = (state.goals || []).filter(g => !g.archived);
+            const scoreAll = (state.scoreLog || []).concat(state.scoreLogArchive || []);
+            const dailyHistory30 = [];
+            const baseDate = new Date(todayIso + 'T00:00:00');
+            for (let dOff = 0; dOff < 30; dOff++) {
+              const dt = new Date(baseDate.getTime() - dOff * 86400000);
+              const iso = dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+              const mKey = iso.slice(0, 7);
+              const tasksCompleted = allTasksVis.filter(t => t.completed && ((t.completedAt && String(t.completedAt).slice(0, 10) === iso) || (!t.completedAt && t.dueDate === iso))).length;
+              const tasksIncomplete = dOff === 0
+                ? allTasksVis.filter(t => !t.completed && (!t.dueDate || t.dueDate === iso)).length
+                : allTasksVis.filter(t => !t.completed && t.dueDate === iso).length;
+              const routinesCompleted = allRoutinesVis.filter(r => Array.isArray(r.completedDates) && r.completedDates.includes(iso)).length;
+              const routinesIncomplete = Math.max(0, allRoutinesVis.length - routinesCompleted);
+              const monthGoals = allGoalsVis.filter(g => !g.month || g.month === mKey);
+              const goalsCompleted = monthGoals.filter(g => Number(g.target) > 0 && Number(g.current) >= Number(g.target)).length;
+              const goalsIncomplete = Math.max(0, monthGoals.length - goalsCompleted);
+              const focusMinutes = typeof focusMinutesOn === 'function' ? Math.round(focusMinutesOn(iso) || 0) : 0;
+              const points = scoreAll.reduce((sum, e) => (e && e.date === iso) ? (sum + (Number(e.delta !== undefined ? e.delta : e.points) || 0)) : sum, 0);
+              const mEntry = (state.moodLogs && state.moodLogs[iso]) || null;
+              const mood = typeof mEntry === 'string' ? mEntry : String((mEntry && mEntry.mood) || '');
+              const prev = state.mcpDailyHistory[iso];
+              const rec = (dOff === 0 || !prev) ? {
+                date: iso, tasksCompleted, tasksIncomplete, focusMinutes,
+                routinesCompleted, routinesIncomplete, goalsCompleted, goalsIncomplete,
+                points, mood
+              } : {
+                date: iso,
+                tasksCompleted: Math.max(Number(prev.tasksCompleted) || 0, tasksCompleted),
+                tasksIncomplete: Math.max(Number(prev.tasksIncomplete) || 0, tasksIncomplete),
+                focusMinutes: Math.max(Number(prev.focusMinutes) || 0, focusMinutes),
+                routinesCompleted: Math.max(Number(prev.routinesCompleted) || 0, routinesCompleted),
+                routinesIncomplete: Math.max(Number(prev.routinesIncomplete) || 0, routinesIncomplete),
+                goalsCompleted: Math.max(Number(prev.goalsCompleted) || 0, goalsCompleted),
+                goalsIncomplete: Math.max(Number(prev.goalsIncomplete) || 0, goalsIncomplete),
+                points: Math.abs(points) >= Math.abs(Number(prev.points) || 0) ? points : (Number(prev.points) || 0),
+                mood: mood || prev.mood || ''
+              };
+              state.mcpDailyHistory[iso] = rec;
+              dailyHistory30.push(rec);
+            }
+            const keepDates = new Set(dailyHistory30.map(r => r.date));
+            Object.keys(state.mcpDailyHistory).forEach(k => { if (!keepDates.has(k)) delete state.mcpDailyHistory[k]; });
             const snapshot = {
               todayIso, ackOpIds: ackIds,
               activeFocus: activeFocusSnap,
@@ -18239,11 +18374,13 @@ service cloud.firestore {
               tasks: (typeof visibleTasks === 'function' ? visibleTasks() : (state.tasks || []).filter(t => !t.archived)).slice(0, 200).map(t => {
                 const subObj = (typeof getSubjectById === 'function' && t.subjectId) ? getSubjectById(t.subjectId) : null;
                 return {
-                  id: t.id, title: t.title, notes: t.notes || '', dueDate: t.dueDate || '', dueTime: t.dueTime || '',
+                  id: t.id, title: t.title, notes: t.notes || '', dueDate: t.dueDate || '', dueTime: t.dueTime || '', endTime: t.endTime || '',
                   subject: (subObj && subObj.name) || t.subject || 'General',
-                  priority: t.priority || 'medium', starred: !!t.starred,
+                  priority: t.priority || 'zero', priorityLock: !!t.priorityLock, starred: !!t.starred,
+                  subtasks: Array.isArray(t.subtasks) ? t.subtasks.map(s => ({ title: s.title || '', done: !!s.done })) : [],
                   inProgress: !t.completed && (!!t.inProgress || (afRunning && af.taskId === t.id)),
-                  completed: !!t.completed
+                  completed: !!t.completed,
+                  completedAt: t.completedAt || ''
                 };
               }),
               routines: (typeof visibleRoutines === 'function' ? visibleRoutines() : (state.routines || []).filter(r => !r.archived)).slice(0, 80).map(r => ({
@@ -18252,6 +18389,7 @@ service cloud.firestore {
               })),
               goals: goalsSnap,
               countdowns: countdownsSnap,
+              dailyHistory: dailyHistory30,
               stats: {
                 streak: Number(streakNow) || 0,
                 focusMinutesToday: Number(focusNow) || 0,
@@ -18378,6 +18516,24 @@ service cloud.firestore {
         });
         window.addEventListener('focus', triggerResumeMcpSync);
         setInterval(pullMcpOpsOnly, 15000);
+
+        if (autoOpenFocusCb) {
+          const initCfg = loadCfg();
+          autoOpenFocusCb.checked = initCfg.autoOpenFocus !== false;
+          autoOpenFocusCb.addEventListener('change', () => {
+            const cur = loadCfg();
+            cur.autoOpenFocus = !!autoOpenFocusCb.checked;
+            saveCfg(cur);
+          });
+        }
+        pushMcpConfigToNative(loadCfg());
+
+        window._dpOnAiFocusWake = () => {
+          state.activeTab = 'focus';
+          if (typeof renderNavigation === 'function') renderNavigation();
+          if (typeof renderFocusUi === 'function') renderFocusUi();
+          runMcpSync(true);
+        };
 
         setTimeout(() => {
           const c = loadCfg();
