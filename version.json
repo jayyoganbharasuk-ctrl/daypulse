@@ -1,0 +1,6 @@
+{
+  "webVersion": "2.70.1",
+  "webBuild": 290,
+  "minNativeVersionCode": 76,
+  "notes": "AI Connectors now support filling & editing the Task Book field and Auto-on Focus Timer flag (pairs with MCP Worker v2.4.8), plus v2.70 App Usage, Focus vs. Distraction Ratio, Peak-Hour Energy Map & Smart Auto-Plan."
+}
