@@ -1,6 +1,0 @@
-{
-  "webVersion": "2.69.5",
-  "webBuild": 287,
-  "minNativeVersionCode": 76,
-  "notes": "Added optional Book text box and optional Auto-on Focus Timer inside Add/Edit Task, plus Google Sign-In startup UI fix, Service Worker OTA cache fix, 30-day dailyHistory sync, Start/End time, AI subtasks, Priority Lock, and 0/2/3/5-pt levels."
-}
