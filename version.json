@@ -1,6 +1,0 @@
-{
-  "webVersion": "2.69.4",
-  "webBuild": 286,
-  "minNativeVersionCode": 76,
-  "notes": "Fixed Live App Updates repeating after restart (clears legacy Service Worker cache), fixed Google Sign-In state persisting & displaying cleanly on startup and in Settings, plus 30-day dailyHistory sync, Start/End time, AI subtasks, Priority Lock, and 0/2/3/5-pt levels."
-}
