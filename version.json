@@ -1,6 +1,0 @@
-{
-  "webVersion": "2.70.1",
-  "webBuild": 290,
-  "minNativeVersionCode": 76,
-  "notes": "Adds Widget Font & Button Size selector (Small / Medium / Big) in Settings & on all 6 home-screen widgets, AI connector Book & Auto-Focus sync, plus v2.70 App Usage, Focus vs. Distraction Ratio, Peak-Hour Energy Map & Smart Auto-Plan."
-}
