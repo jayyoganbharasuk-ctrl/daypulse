@@ -1,0 +1,6 @@
+{
+  "webVersion": "2.70.4",
+  "webBuild": 299,
+  "minNativeVersionCode": 87,
+  "releaseNotes": "Made the Android Digital Wellbeing Connector optional (off & collapsed by default with a 1-tap toggle inside App Usage & Focus vs. Distraction), plus Calendar Reminders button fix and v2.70.4 fixes."
+}
