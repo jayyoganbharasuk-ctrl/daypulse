@@ -1,0 +1,6 @@
+{
+  "webVersion": "2.70.4",
+  "webBuild": 296,
+  "minNativeVersionCode": 87,
+  "notes": "Replaces Monthly Consistency Heat Map with a dedicated Calendar tab (full monthly consistency grid, month switcher, active days/completed/reminders/frozen summary, selected-day agenda, 1-tap & long-press day actions, and Reminders), fixes blank Stats cards with offline chart fallbacks and 21 isolated feature initializers, fixes Samsung/Android UsageStats 0m fallback, fixes DayPulse-only uninstall warning, and adds native StudyYouTubePlayerActivity Error-153 fix."
+}
