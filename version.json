@@ -1,6 +1,0 @@
-{
-  "webVersion": "2.70.3",
-  "webBuild": 294,
-  "minNativeVersionCode": 76,
-  "notes": "Adds Repeating Reminders (time interval, N days, date of month, days of week) via Monthly Consistency Heat Map long-press, with future-reference descriptions, Google Calendar sync, due-day notification + cross-app popup (never on lock screen), and AI Connector sync."
-}
