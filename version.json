@@ -1,6 +1,0 @@
-{
-  "webVersion": "2.70.5",
-  "webBuild": 297,
-  "minNativeVersionCode": 76,
-  "notes": "Applies the new Electric Violet Mobile & Tablet UI in both Dark Mode and Light Mode: greeting hero with Total & Completed tinted cards, circular violet task checkboxes, glowing violet filter pills & FAB, tablet left navigation rail with 2-column Bento grids, and violet stats & calendar highlights."
-}
